@@ -1,0 +1,62 @@
+name: "BloodUp - Setup Blood Toolchain"
+description: "Install Blood, thorn, and first-party Blood CLI tools on Windows, Linux (x64/arm64), and macOS with v1/pkgs caching and proof mtimes."
+author: "TargetZero1"
+branding:
+  icon: "droplet"
+  color: "red"
+
+inputs:
+  version:
+    description: "Blood version to install ('auto', 'latest', or 'X.Y.Z'). 'auto' reads workspace.blood, package.blood, or .blood-version, falling back to latest."
+    required: false
+    default: "auto"
+  working-directory:
+    description: "Directory to search upward for toolchain pin and cache key files."
+    required: false
+    default: "."
+  thorn:
+    description: "Install the thorn package manager ('true' or 'false')."
+    required: false
+    default: "false"
+  tools:
+    description: "Comma- or space-separated first-party Blood CLI tools to install (e.g. 'bgrep,bjq' or 'all')."
+    required: false
+    default: ""
+  enable-cache:
+    description: "Cache Blood's real v1/pkgs package cache ('auto', 'true', or 'false'). 'auto' skips saving on release/tag events."
+    required: false
+    default: "auto"
+  cache-objects:
+    description: "Also cache Blood's compiled object cache (objs/)."
+    required: false
+    default: "false"
+  cache-blood-db:
+    description: "Also set and cache BLOOD_DB for incremental verification stores across runs."
+    required: false
+    default: "false"
+  add-problem-matchers:
+    description: "Register Blood compiler diagnostic problem matcher for inline PR annotations."
+    required: false
+    default: "true"
+  blood-cpu:
+    description: "Optional BLOOD_CPU value to export (e.g. 'generic' for portable wheels)."
+    required: false
+    default: ""
+  github-token:
+    description: "GitHub token used to avoid API rate limits when resolving GitHub Releases."
+    required: false
+    default: "${{ github.server_url == 'https://github.com' && github.token || '' }}"
+
+outputs:
+  blood-version:
+    description: "Resolved Blood compiler version (e.g. '0.0.28')."
+  blood-path:
+    description: "Directory added to PATH containing the blood executable."
+  cache-hit:
+    description: "Whether the v1/pkgs cache was restored from an exact key match ('true' or 'false')."
+
+runs:
+  using: "node24"
+  main: "dist/main.cjs"
+  post: "dist/post.cjs"
+  post-if: "success()"

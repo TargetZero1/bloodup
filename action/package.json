@@ -1,0 +1,23 @@
+{
+  "name": "bloodup-action",
+  "version": "0.2.0",
+  "private": true,
+  "description": "GitHub Action for installing Blood, thorn, and Blood CLI tools with v1/pkgs caching and proof mtimes.",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node24 --format=cjs --minify-syntax --outfile=../dist/main.cjs && esbuild src/post.ts --bundle --platform=node --target=node24 --format=cjs --minify-syntax --outfile=../dist/post.cjs",
+    "build:test": "esbuild src/lib.ts --bundle --platform=node --target=node24 --format=cjs --outfile=.test-lib.cjs",
+    "test": "npm run build:test && node --test tests/action.test.mjs"
+  },
+  "dependencies": {
+    "@actions/cache": "^4.0.3",
+    "@actions/core": "^1.11.1",
+    "@actions/tool-cache": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.25.5",
+    "typescript": "^5.8.3"
+  }
+}

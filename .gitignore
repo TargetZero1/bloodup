@@ -6,6 +6,7 @@
 
 # Node / Action build cache
 node_modules/
+.test-lib.cjs
 
 # Local secrets & logs
 .env
