@@ -42,62 +42,96 @@ def load_font(size: int, mono: bool = False, bold: bool = False):
     return ImageFont.load_default()
 
 
+def _vertical_gradient(w: int, h: int, top_rgba, bot_rgba) -> Image.Image:
+    grad = Image.new("RGBA", (1, h))
+    px = grad.load()
+    for y in range(h):
+        t = y / max(h - 1, 1)
+        px[0, y] = tuple(int(top_rgba[i] + (bot_rgba[i] - top_rgba[i]) * t) for i in range(4))
+    return grad.resize((w, h), Image.Resampling.BILINEAR)
+
+
 def generate_logo():
     import math
 
-    # Render at 4x (1024px) and downsample for crisp antialiasing.
-    scale = 4
+    # Render at 4x (2048px) and downsample to 256px for crisp antialiasing.
+    scale = 8
     s = 256 * scale
-    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img, "RGBA")
+    pad = 80
+    radius = 440
 
-    # Dark rounded square base with crisp crimson border.
-    pad = 12 * scale
-    radius = 56 * scale
-    d.rounded_rectangle(
+    mask_sq = Image.new("L", (s, s), 0)
+    ImageDraw.Draw(mask_sq).rounded_rectangle([pad, pad, s - pad, s - pad], radius=radius, fill=255)
+
+    bg_grad = _vertical_gradient(s, s, (24, 25, 33, 255), (12, 13, 18, 255))
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    img.paste(bg_grad, (0, 0), mask_sq)
+
+    rim = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    ImageDraw.Draw(rim).rounded_rectangle(
         [pad, pad, s - pad, s - pad],
         radius=radius,
-        fill=(18, 19, 24, 255),
-        outline=(229, 72, 77, 175),
-        width=4 * scale,
+        outline=(229, 72, 77, 135),
+        width=10,
     )
+    img = Image.alpha_composite(img, rim)
 
-    # Subtle alpha-composited glow behind the drop.
+    # Subtle alpha-composited ruby glow behind the droplet.
+    cx, cy = s // 2, int(s * 0.565)
     glow = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    cx, cy = s // 2, int(s * 0.56)
-    for r, alpha in [(88, 18), (68, 22), (50, 26)]:
-        rr = r * scale
-        gd.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=(229, 72, 77, alpha))
+    for i in range(12):
+        t = i / 12
+        r = int(680 * (1.0 - t * 0.72))
+        a = int(24 * (t + 0.15) / (12 * 0.55))
+        gd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(229, 72, 77, min(a, 45)))
     img = Image.alpha_composite(img, glow)
-    d = ImageDraw.Draw(img, "RGBA")
 
-    # Mathematically tangent teardrop (zero seam between cone and sphere).
-    drop_r = 56 * scale
-    tip_y = int(s * 0.19)
+    # Mathematically tangent droplet mask with vertical ruby gradient.
+    drop_r = 445
+    tip_y = int(s * 0.175)
     dist = cy - tip_y
-    sin_a = drop_r / dist
-    angle = math.asin(sin_a)
+    angle = math.asin(drop_r / dist)
     left_x = cx - drop_r * math.cos(angle)
     right_x = cx + drop_r * math.cos(angle)
     tan_y = cy - drop_r * math.sin(angle)
 
-    d.ellipse([cx - drop_r, cy - drop_r, cx + drop_r, cy + drop_r], fill=(229, 72, 77, 255))
-    d.polygon([(cx, tip_y), (left_x, tan_y), (right_x, tan_y)], fill=(229, 72, 77, 255))
+    drop_mask = Image.new("L", (s, s), 0)
+    md = ImageDraw.Draw(drop_mask)
+    md.ellipse([cx - drop_r, cy - drop_r, cx + drop_r, cy + drop_r], fill=255)
+    md.polygon([(cx, tip_y), (left_x, tan_y), (right_x, tan_y)], fill=255)
 
-    # Clean white upward chevron ("up") with rounded caps inside the drop.
-    stroke = 18 * scale
-    chev_y = int(s * 0.585)
-    chev_w = int(s * 0.095)
-    chev_h = int(s * 0.092)
-    p1 = (cx - chev_w, chev_y + chev_h // 2)
-    p2 = (cx, chev_y - chev_h // 2)
-    p3 = (cx + chev_w, chev_y + chev_h // 2)
+    drop_grad = _vertical_gradient(s, s, (248, 92, 96, 255), (168, 24, 32, 255))
+    img = Image.composite(drop_grad, img, drop_mask)
+
+    # Subtle specular gleam arc on the left shoulder, clipped to droplet.
+    gleam = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    ImageDraw.Draw(gleam).arc(
+        [cx - drop_r + 75, cy - drop_r + 75, cx + drop_r - 75, cy + drop_r - 75],
+        start=145,
+        end=222,
+        fill=(255, 220, 222, 115),
+        width=28,
+    )
+    gleam_clipped = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    gleam_clipped.paste(gleam, (0, 0), drop_mask)
+    img = Image.alpha_composite(img, gleam_clipped)
+
+    # Bold white upward chevron ("up") with rounded caps.
+    ov = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    cw, ch, cy2 = 195, 175, int(s * 0.59)
+    p1 = (cx - cw, cy2 + ch // 2)
+    p2 = (cx, cy2 - ch // 2)
+    p3 = (cx + cw, cy2 + ch // 2)
+    stroke = 112
     d.line([p1, p2, p3], fill=(255, 255, 255, 255), width=stroke, joint="curve")
     cr = stroke // 2
     for px, py in [p1, p2, p3]:
         d.ellipse([px - cr, py - cr, px + cr, py + cr], fill=(255, 255, 255, 255))
+    img = Image.alpha_composite(img, ov)
 
+    _ = scale
     out = img.resize((256, 256), Image.Resampling.LANCZOS)
     out.save(ROOT / "logo.png", "PNG", optimize=True)
 
