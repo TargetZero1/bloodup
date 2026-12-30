@@ -229,7 +229,129 @@ def generate_terminal_hero():
     img.save(IMAGES_DIR / "bloodup-doctor.png", "PNG", optimize=True)
 
 
+def generate_banner():
+    w, h = 1280, 640
+    img = Image.new("RGBA", (w, h), (14, 16, 22, 255))
+
+    # Subtle ambient crimson glow behind the left logo area.
+    glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    for r, a in [(380, 14), (290, 18), (210, 22), (140, 26)]:
+        gd.ellipse([210 - r, 290 - r, 210 + r, 290 + r], fill=(229, 72, 77, a))
+    img = Image.alpha_composite(img, glow)
+    d = ImageDraw.Draw(img, "RGBA")
+
+    # Subtle outer frame line + clipped top accent bar.
+    d.rounded_rectangle([18, 18, w - 18, h - 18], radius=22, outline=(42, 48, 62, 255), width=2)
+    bar_mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(bar_mask).rounded_rectangle([18, 18, w - 18, h - 18], radius=22, fill=255)
+    bar_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(bar_layer).rectangle([18, 18, w - 18, 25], fill=(229, 72, 77, 235))
+    img.paste(bar_layer, (0, 0), bar_mask)
+    d = ImageDraw.Draw(img, "RGBA")
+
+    # Subtle dot grid texture across background.
+    for gx in range(56, w - 40, 36):
+        for gy in range(56, h - 98, 36):
+            d.ellipse([gx - 1, gy - 1, gx + 1, gy + 1], fill=(255, 255, 255, 5))
+
+    f_title = load_font(76, mono=False, bold=True)
+    f_sub = load_font(26, mono=False, bold=False)
+    f_pill = load_font(17, mono=False, bold=True)
+    f_foot = load_font(19, mono=True, bold=False)
+    f_term_t = load_font(14, mono=False, bold=True)
+    f_term = load_font(15, mono=True, bold=False)
+    f_term_b = load_font(15, mono=True, bold=True)
+
+    # Left column: Option 1 logo + BloodUp title.
+    lx = 68
+    logo = Image.open(ROOT / "logo.png").convert("RGBA").resize((116, 116), Image.Resampling.LANCZOS)
+    img.alpha_composite(logo, (lx, 128))
+    d.text((lx + 138, 140), "BloodUp", font=f_title, fill=(244, 246, 250, 255))
+
+    # Subtitle.
+    d.text((lx, 276), "Toolchain manager, doctor & CLI suite", font=f_sub, fill=(203, 213, 225, 255))
+    d.text((lx, 312), "installer for the Blood language.", font=f_sub, fill=(203, 213, 225, 255))
+
+    # Pill badges (2 clean rows).
+    pills_row1 = [
+        ("2.18 MB binary", (22, 101, 52, 110), (134, 239, 172, 255), (34, 197, 94, 130)),
+        ("Rust 2024", (124, 45, 18, 115), (253, 186, 116, 255), (249, 115, 22, 130)),
+        ("unsafe_code = forbid", (15, 81, 50, 110), (110, 231, 183, 255), (16, 185, 129, 130)),
+    ]
+    pills_row2 = [
+        ("Windows · Linux · macOS", (30, 41, 59, 200), (203, 213, 225, 255), (71, 85, 105, 180)),
+        ("Blood v0.0.28 + thorn + 11 tools", (127, 29, 29, 120), (254, 202, 202, 255), (229, 72, 77, 150)),
+    ]
+    for row_idx, row in enumerate([pills_row1, pills_row2]):
+        px = lx
+        py = 384 + row_idx * 48
+        for label, bg_c, fg_c, bd_c in row:
+            tw = int(d.textlength(label, font=f_pill))
+            pw = tw + 28
+            d.rounded_rectangle([px, py, px + pw, py + 36], radius=18, fill=bg_c, outline=bd_c, width=1)
+            d.text((px + 14, py + 7), label, font=f_pill, fill=fg_c)
+            px += pw + 12
+
+    # Right column: compact dark terminal card.
+    tx, ty, tw_card, th_card = 668, 126, 548, 368
+    d.rounded_rectangle(
+        [tx, ty, tx + tw_card, ty + th_card],
+        radius=16,
+        fill=(19, 22, 30, 255),
+        outline=(52, 59, 76, 255),
+        width=2,
+    )
+    # Card titlebar.
+    d.rounded_rectangle([tx, ty, tx + tw_card, ty + 40], radius=16, fill=(27, 31, 42, 255))
+    d.rectangle([tx, ty + 24, tx + tw_card, ty + 40], fill=(27, 31, 42, 255))
+    d.line([(tx, ty + 40), (tx + tw_card, ty + 40)], fill=(52, 59, 76, 255), width=1)
+    for i, dot_c in enumerate([(229, 72, 77, 255), (234, 179, 8, 255), (34, 197, 94, 255)]):
+        dx = tx + 22 + i * 20
+        d.ellipse([dx - 5, ty + 16, dx + 5, ty + 26], fill=dot_c)
+    d.text((tx + 210, ty + 12), "bloodup v0.1.0", font=f_term_t, fill=(148, 163, 184, 255))
+
+    cx = tx + 24
+    cy = ty + 62
+    lh = 28
+    d.text((cx, cy), "$ ", font=f_term_b, fill=(229, 72, 77, 255))
+    d.text((cx + 20, cy), "bloodup doctor", font=f_term_b, fill=(242, 245, 250, 255))
+    cy += lh + 6
+
+    term_rows = [
+        ("PASS", (34, 197, 94, 255), "cpu-avx2", "AVX2 supported (#4092)"),
+        ("PASS", (34, 197, 94, 255), "windows-msvc", "Build Tools found"),
+        ("PASS", (34, 197, 94, 255), "blood-home", "Dispatcher aligned (#3492)"),
+        ("PASS", (34, 197, 94, 255), "cache", "Using v1/pkgs (#12527)"),
+        ("PASS", (34, 197, 94, 255), "long-paths", "LongPathsEnabled = 1"),
+    ]
+    for tag, color, cid, note in term_rows:
+        d.text((cx, cy), "[", font=f_term, fill=(100, 116, 139, 255))
+        d.text((cx + 10, cy), tag, font=f_term_b, fill=color)
+        d.text((cx + 48, cy), "]", font=f_term, fill=(100, 116, 139, 255))
+        d.text((cx + 68, cy), f"{cid:<14}", font=f_term_b, fill=(226, 232, 240, 255))
+        d.text((cx + 206, cy), note, font=f_term, fill=(168, 178, 196, 255))
+        cy += lh
+
+    cy += 16
+    d.line([(cx, cy - 8), (tx + tw_card - 24, cy - 8)], fill=(42, 48, 62, 255), width=1)
+    d.text((cx, cy), "$ ", font=f_term_b, fill=(229, 72, 77, 255))
+    d.text((cx + 20, cy), "bloodup install 0.0.28", font=f_term_b, fill=(242, 245, 250, 255))
+    cy += lh + 2
+    d.text((cx, cy), "sha256 verified  |  proof mtimes restored", font=f_term, fill=(134, 239, 172, 255))
+    cy += lh + 2
+    d.text((cx, cy), "shims ready (no symlinks / admin needed)", font=f_term, fill=(148, 163, 184, 255))
+
+    # Footer bar.
+    d.line([(68, h - 86), (w - 68, h - 86)], fill=(42, 48, 62, 255), width=1)
+    d.text((68, h - 62), "github.com/TargetZero1/bloodup", font=f_foot, fill=(226, 232, 240, 255))
+    d.text((w - 208, h - 62), "MIT License", font=f_foot, fill=(148, 163, 184, 255))
+
+    img.convert("RGB").save(ROOT / "social.png", "PNG", optimize=True)
+
+
 if __name__ == "__main__":
     generate_logo()
     generate_terminal_hero()
-    print("Generated docs/logo.png and docs/images/bloodup-doctor.png")
+    generate_banner()
+    print("Generated docs/logo.png, docs/images/bloodup-doctor.png, and docs/social.png")
