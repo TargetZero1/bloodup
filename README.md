@@ -22,6 +22,7 @@
 
 <p align="center">
   <a href="https://github.com/TargetZero1/bloodup/releases/latest"><b>Download latest</b></a> ·
+  <a href="#github-action">GitHub Action</a> ·
   <a href="#install">Install</a> ·
   <a href="#why-bloodup">Why BloodUp</a> ·
   <a href="#commands">Commands</a> ·
@@ -44,6 +45,7 @@
 
 - [Why BloodUp](#why-bloodup)
 - [How BloodUp compares](#how-bloodup-compares)
+- [GitHub Action](#github-action)
 - [Install](#install)
 - [Commands](#commands)
 - [Doctor and upstream gaps](#doctor-and-upstream-gaps)
@@ -77,22 +79,50 @@
 
 | Tool | Multi-version Windows | `.blood-proof-mtimes` | `thorn` + 11 CLI tools | Cross-platform `doctor` | `v1/pkgs` cache path |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **BloodUp** | Yes | Yes (100-ns UTC) | Yes | Yes (JSON + fix hints) | Yes |
+| **BloodUp CLI + Action** | Yes | Yes (100-ns UTC) | Yes | Yes (JSON + fix hints) | Yes (`#12527`) |
 | `install.sh` (official) | POSIX only | N/A | No | Minimal | N/A |
 | `install.ps1` (official) | Single version overwrite | Yes | No | Windows only | N/A |
 | `blood toolchain` (built-in) | POSIX only | No | No | No | Yes |
 | Official `setup-blood` Action | No (`#3297`) | No | No | No | No (`#12527`) |
 
+## GitHub Action
+
+Use `TargetZero1/bloodup@v0.2.0` on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-15`, or `windows-latest` with real `v1/pkgs` caching (`#12527`), Windows `.blood-proof-mtimes` restoration, restored cache validation (`#641`), and inline Blood compiler PR annotations:
+
+```yaml
+- uses: TargetZero1/bloodup@v0.2.0
+  with:
+    version: auto          # reads workspace.blood, package.blood, or .blood-version; falls back to latest
+    enable-cache: auto     # caches v1/pkgs; skips saving on release events
+    thorn: true            # optional: install thorn package manager
+    tools: bgrep,bjq       # optional: comma-separated tools or "all"
+```
+
+| Input | Default | Purpose |
+| :--- | :---: | :--- |
+| `version` | `auto` | `auto`, `latest`, or exact `X.Y.Z` |
+| `working-directory` | `.` | Root directory for pin discovery and cache key hashing |
+| `thorn` | `false` | Install `thorn` from `anoma.ly/release` |
+| `tools` | `""` | Install first-party CLI tools (`bgrep,bjq` or `all`) |
+| `enable-cache` | `auto` | `auto`, `true`, or `false` (`v1/pkgs` cache) |
+| `cache-objects` | `false` | Also cache compiled objects (`objs/`) |
+| `cache-blood-db` | `false` | Set and cache `BLOOD_DB` across runs (`#8962`) |
+| `add-problem-matchers` | `true` | Annotate `.blood` compiler errors and warnings on PRs |
+| `blood-cpu` | `""` | Export `BLOOD_CPU` (e.g. `generic` for portable wheels) |
+| `github-token` | `github.token` | Avoid API rate limits when resolving GitHub Releases |
+
+Outputs: `blood-version`, `blood-path`, and `cache-hit`.
+
 ## Install
 
-### Direct downloads (`v0.1.0`)
+### Direct downloads (`v0.2.0`)
 
 Grab the latest binary from [GitHub Releases](https://github.com/TargetZero1/bloodup/releases/latest). Every release includes `SHA256SUMS.txt` so you can verify your download.
 
 | Platform | File | Size |
 | :--- | :--- | :---: |
 | Windows x64 binary | `bloodup.exe` | 2.18 MB |
-| Windows x64 archive | `bloodup-v0.1.0-x86_64-pc-windows-msvc.zip` | 1.07 MB |
+| Windows x64 archive | `bloodup-v0.2.0-x86_64-pc-windows-msvc.zip` | 1.08 MB |
 
 Verify integrity after downloading:
 
@@ -118,7 +148,7 @@ cargo build --locked --release -p bloodup
 ```
 
 Upcoming in the roadmap ([`docs/ROADMAP.md`](docs/ROADMAP.md)):
-- **`v0.2.0`:** Root `action.yml` (`uses: TargetZero1/bloodup@v1`, `node24` TypeScript Action) with Windows + `linux-arm64` support, `v1/pkgs` caching, restored cache validation, and compiler problem matchers.
+- **`v0.3.0`:** Upgrade note summaries (`UPGRADE.md` + `api-diff.txt`), `.blood-version` bump helper, `SKILL.md` refresh (`#3980`), `thorn` Ed25519 signature checks, and Windows tombstone reaping.
 - **`v0.4.0`:** Scoop bucket, Winget manifests, Homebrew formula, and `cargo-binstall` metadata.
 
 </details>
@@ -183,14 +213,14 @@ BloodUp targets concrete issues tracked in `anomalyco/blood`:
 | `#3492` | Warns when `BLOOD_HOME` diverges from Blood's hardcoded dispatcher root |
 | `#11881` | Verifies `std-store/sysroot.k2` exists and is non-empty |
 | `#12527` | Uses the real `v1/pkgs` cache path instead of stale `pkgs/` |
-| `#3297` | Planned `v0.2.0` Action covers Windows and `linux-arm64` alongside `linux-x64` and `macos-arm64` |
-| `#641` | Planned `v0.2.0` Action validates restored cached toolchains before reuse |
+| `#3297` | Root `action.yml` supports Windows and `linux-arm64` alongside `linux-x64` and `macos-arm64` |
+| `#641` | Root `action.yml` validates restored cached toolchains (`sysroot.k2`, SHA-256, smoke test) |
+| `#8962` | Optional `cache-objects` (`objs/`) and `cache-blood-db` (`BLOOD_DB`) inputs in the Action |
 
 ### Current limitations
 
 - `anomalyco/blood` only publishes prebuilt compiler binaries for `linux-x86_64`, `linux-arm64`, `macos-arm64`, and `windows-x86_64` (no Intel Mac, no Windows ARM64, and no non-AVX2 Linux compiler release yet).
 - `thorn` on macOS requires macOS 26+.
-- The root `action.yml` (`uses: TargetZero1/bloodup@v1`) ships in `v0.2.0`.
 - `UPGRADE.md` summaries, `SKILL.md` refresh (`#3980`), and `thorn` Ed25519 signature verification ship in `v0.3.0`.
 
 ## Security and privacy
@@ -206,7 +236,7 @@ Full details live in [`SECURITY.md`](SECURITY.md).
 ## Community and what's next
 
 - **Bug reports and feature requests:** [Open an issue](https://github.com/TargetZero1/bloodup/issues/new/choose)
-- **Roadmap:** See [`docs/ROADMAP.md`](docs/ROADMAP.md) (`v0.2.0` Action -> `v0.3.0` upgrades/signatures -> `v0.4.0` package managers -> `v1.0.0`).
+- **Roadmap:** See [`docs/ROADMAP.md`](docs/ROADMAP.md) (`v0.3.0` upgrades/signatures -> `v0.4.0` package managers -> `v1.0.0` lockstep `@v1`).
 - **Changes and contributing:** See [`CHANGELOG.md`](CHANGELOG.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - **Sibling project:** PyBlood (C11 `abi3` Python extensions for Blood) is planned after `v1.0.0`.
 
@@ -235,6 +265,7 @@ Full details live in [`SECURITY.md`](SECURITY.md).
 
 ```mermaid
 flowchart LR
+    Action["action.yml (node24)<br/>dist/main.cjs + dist/post.cjs"]
     CLI["apps/cli (bloodup)<br/>CLI + self-update + completions"]
     Shim["bloodup-shim<br/>argv[0] proxy + PATH + smoke"]
     Doc["bloodup-doctor<br/>OS, CPU, SDK, cache checks"]
@@ -242,6 +273,7 @@ flowchart LR
     Arc["bloodup-archive<br/>safe zip/tar.gz + proof mtimes"]
     Core["bloodup-core<br/>targets, pins, checksums, tools"]
 
+    Action --> Core
     CLI --> Shim
     CLI --> Doc
     CLI --> Net
@@ -254,6 +286,9 @@ flowchart LR
 
 ```text
 bloodup/
+├── action.yml                 Root GitHub Action (node24)
+├── action/                    TypeScript source and node --test suite
+├── dist/                      Bundled main.cjs and post.cjs for GitHub runners
 ├── apps/cli/                  bloodup binary and subprocess smoke tests
 ├── crates/bloodup-core/       Targets, versions, manifest pins, paths, checksums, tool catalog
 ├── crates/bloodup-archive/    Safe tar.gz/zip extractor and Windows .blood-proof-mtimes decoder
@@ -261,15 +296,17 @@ bloodup/
 ├── crates/bloodup-doctor/     Cross-platform environment and Blood cache diagnostics
 ├── crates/bloodup-shim/       Hardlink proxy dispatcher, smoke test, safe Windows PATH updater
 ├── scripts/build-windows.ps1  Local path-remapped release builder and SHA256SUMS generator
-└── docs/                      ADR 001, roadmap, brand asset script, and terminal hero image
+├── .github/                   Issue/PR templates and blood-problem-matcher.json
+└── docs/                      ADR 001, roadmap, brand asset script, logo, banner, hero image
 ```
 
-Requires Rust 1.88+ (Edition 2024).
+Requires Rust 1.88+ (Edition 2024) and Node 22+/24+ (for Action builds).
 
 ```sh
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
+npm --prefix action run typecheck && npm --prefix action run build && npm --prefix action test
 ```
 
 ## License

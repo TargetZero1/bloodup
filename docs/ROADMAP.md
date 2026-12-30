@@ -11,10 +11,10 @@ BloodUp ships in focused vertical slices toward a lockstep `v1.0.0` CLI + GitHub
 - [x] `bloodup-shim` & `bloodup` CLI: hardlink `argv[0]` proxy shims, isolated smoke test, safe Windows `REG_EXPAND_SZ` PATH updater, full CLI surface, `self-replace` self-update, shell completions.
 
 ## Phase 1 / Cycle 2 (`v0.2.0`)
-- [ ] Root `action.yml` (`node24` TypeScript Action bundled via `esbuild` to `dist/main.cjs` + `dist/post.cjs`).
-- [ ] Full `.blood-proof-mtimes` restoration on Windows GitHub runners inside the Action.
-- [ ] Correct `v1/pkgs` package caching (`#12527`) plus optional `objs/` and `BLOOD_DB` caching (`#8962`).
-- [ ] Restored toolchain cache validation (`#641`), compiler problem matcher, and `node --test` integration tests.
+- [x] Root `action.yml` (`node24` TypeScript Action bundled via `esbuild` to `dist/main.cjs` + `dist/post.cjs`).
+- [x] Full `.blood-proof-mtimes` restoration on Windows GitHub runners inside the Action.
+- [x] Correct `v1/pkgs` package caching (`#12527`) plus optional `objs/` and `BLOOD_DB` caching (`#8962`).
+- [x] Restored toolchain cache validation (`#641`), compiler problem matcher, and `node --test` integration tests.
 
 ## Phase 2 / Cycle 3 (`v0.3.0`)
 - [ ] Print `UPGRADE.md` highlights and `api-diff.txt` summary when upgrading Blood versions.

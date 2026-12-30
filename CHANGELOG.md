@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
+### Added
+- Root `action.yml` (`uses: TargetZero1/bloodup@v0.2.0`, `node24` TypeScript runtime bundled via `esbuild` to `dist/main.cjs` and `dist/post.cjs`).
+- Support for all 4 published Blood runner targets in the Action: `linux-x64`, `linux-arm64` (`#3297`), `macos-arm64`, and `windows-x64`.
+- Full Windows `.blood-proof-mtimes` restoration inside the Action (strict ASCII/ordinal sort, 100-ns .NET ticks converted to UTC mtimes, sidecar cleanup).
+- Real `v1/pkgs` package caching (`#12527`) with `enable-cache: auto` (skips saving on `release` events), plus optional `cache-objects` (`objs/`) and `cache-blood-db` (`BLOOD_DB`, `#8962`).
+- Cache-restored toolchain validation (`#641` and `#11881`) verifying `std-store/sysroot.k2`, `.archive-sha256` provenance, and isolated `blood --version` smoke test.
+- Optional `thorn` and first-party CLI tool installation (`tools: "bgrep,bjq"` or `"all"`), `blood-cpu` export, and `.github/blood-problem-matcher.json` inline PR diagnostic annotations.
+- Automated `node --test` unit and integration tests covering target detection, pin parsing, fail-closed checksum/manifest checks, proof mtimes restoration, cache validation, cache paths, and problem matcher regex.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added
