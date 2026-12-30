@@ -3,7 +3,7 @@ use std::process::ExitCode;
 
 use bloodup_archive::{ExtractOptions, extract_toolchain};
 use bloodup_core::{BloodPaths, TOOL_CATALOG, Target, find_tool};
-use bloodup_net::{NetClient, parse_anomaly_manifest};
+use bloodup_net::{NetClient, parse_anomaly_manifest, thorn_v2_sig_url, verify_thorn_v2_signature};
 use clap::Subcommand;
 
 #[derive(Debug, Subcommand)]
@@ -103,6 +103,23 @@ fn install_tools(names: &[String]) -> Result<ExitCode, String> {
         let actual_sha = net
             .download_verified(&url, &tmp_file, Some(&sha))
             .map_err(|e| e.to_string())?;
+
+        // Fail-closed Ed25519 signature verification for raw thorn artifacts.
+        if spec.name == "thorn" && ext != "zip" && ext != "tar.gz" {
+            let sig_url = thorn_v2_sig_url(&version.to_string(), target);
+            let sig_bytes = net.get_bytes(&sig_url, 256).map_err(|e| e.to_string())?;
+            if let Err(err) = verify_thorn_v2_signature(
+                "stable",
+                target,
+                &version.to_string(),
+                &actual_sha,
+                &sig_bytes,
+            ) {
+                let _ = fs::remove_file(&tmp_file);
+                return Err(err.to_string());
+            }
+            println!("verified Ed25519 signature for thorn {version}");
+        }
 
         if ext == "zip" || ext == "tar.gz" {
             let dest = paths.tools_dir.join(spec.name);

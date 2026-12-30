@@ -135,7 +135,7 @@ pub fn extract_toolchain(
                 let _ = fs::rename(&backup, dest_dir);
                 return Err(ArchiveError::Io(err));
             }
-            let _ = fs::remove_dir_all(&backup);
+            let _ = crate::tombstone::remove_or_tombstone(&backup);
         } else {
             fs::rename(&content_root, dest_dir)?;
         }

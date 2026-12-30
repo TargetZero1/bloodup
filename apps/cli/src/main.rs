@@ -2,6 +2,7 @@ mod cmd_cache;
 mod cmd_doctor;
 mod cmd_toolchain;
 mod cmd_tools;
+mod upgrade_notes;
 
 use std::process::ExitCode;
 
@@ -43,6 +44,9 @@ enum Commands {
         /// Skip updating PATH / proxy shims
         #[arg(long)]
         no_modify_path: bool,
+        /// Refresh local agent SKILL.md after install (#3980)
+        #[arg(long)]
+        refresh_skill: bool,
     },
     /// Set the default installed Blood toolchain version
     Default { version: String },
@@ -86,6 +90,11 @@ enum Commands {
         #[command(subcommand)]
         action: cmd_cache::CacheCmd,
     },
+    /// Sync agent SKILL.md from an installed Blood toolchain (#3980)
+    Skill {
+        #[command(subcommand)]
+        action: SkillAction,
+    },
     /// Manage bloodup itself
     #[command(name = "self")]
     SelfCmd {
@@ -94,6 +103,19 @@ enum Commands {
     },
     /// Generate shell completion scripts
     Completions { shell: Shell },
+}
+
+#[derive(Debug, Subcommand)]
+enum SkillAction {
+    /// Copy SKILL.md from the active (or specified) Blood toolchain
+    Sync {
+        /// Optional Blood toolchain version (defaults to active)
+        #[arg(long)]
+        version: Option<String>,
+        /// Optional destination file path (defaults to ~/.agents/skills/blood/SKILL.md)
+        #[arg(long)]
+        dest: Option<std::path::PathBuf>,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -119,6 +141,7 @@ fn main() -> ExitCode {
             offline,
             skip_smoke,
             no_modify_path,
+            refresh_skill,
         } => cmd_toolchain::install(cmd_toolchain::InstallArgs {
             version,
             no_default,
@@ -127,6 +150,7 @@ fn main() -> ExitCode {
             offline,
             skip_smoke,
             no_modify_path,
+            refresh_skill,
         }),
         Commands::Default { version } => cmd_toolchain::set_default(&version),
         Commands::List { json } => cmd_toolchain::list(json),
@@ -137,6 +161,34 @@ fn main() -> ExitCode {
         Commands::Tools { action } => cmd_tools::run(action),
         Commands::Doctor { json } => cmd_doctor::run(json),
         Commands::Cache { action } => cmd_cache::run(action),
+        Commands::Skill { action } => match action {
+            SkillAction::Sync { version, dest } => {
+                let paths = bloodup_core::BloodPaths::resolve().map_err(|e| e.to_string());
+                match paths {
+                    Ok(p) => {
+                        let resolved = match version {
+                            Some(v) => {
+                                bloodup_core::BloodVersion::parse_str(&v).map_err(|e| e.to_string())
+                            }
+                            None => {
+                                let cwd = std::env::current_dir()
+                                    .unwrap_or_else(|_| std::path::PathBuf::from("."));
+                                bloodup_shim::resolve_active_toolchain(&p, &cwd)
+                                    .map(|r| r.version)
+                                    .ok_or_else(|| "no active Blood toolchain found".into())
+                            }
+                        };
+                        resolved.and_then(|ver| {
+                            upgrade_notes::sync_skill_md(&p, ver, dest.as_deref()).map(|dst| {
+                                println!("synced SKILL.md from Blood {ver} to {}", dst.display());
+                                ExitCode::SUCCESS
+                            })
+                        })
+                    }
+                    Err(e) => Err(e),
+                }
+            }
+        },
         Commands::SelfCmd { action } => run_self(action),
         Commands::Completions { shell } => {
             let mut cmd = Cli::command();

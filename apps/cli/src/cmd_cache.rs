@@ -68,6 +68,15 @@ pub fn run(cmd: CacheCmd) -> Result<ExitCode, String> {
         CacheCmd::Prune { dry_run, max_gb } => {
             let total = dir_size_bytes(&paths.cache_root);
             let limit = max_gb.saturating_mul(1024 * 1024 * 1024);
+            if !dry_run {
+                let reaped = bloodup_archive::reap_tombstones(&paths.toolchains_dir);
+                if reaped > 0 {
+                    println!(
+                        "reaped {reaped} tombstone directory(ies) from {}",
+                        paths.toolchains_dir.display()
+                    );
+                }
+            }
             if total <= limit {
                 println!(
                     "cache is within budget ({} <= {} GiB); nothing to prune",

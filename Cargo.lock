@@ -68,7 +68,7 @@ dependencies = [
 
 [[package]]
 name = "bloodup"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bloodup-archive",
  "bloodup-core",
@@ -86,7 +86,7 @@ dependencies = [
 
 [[package]]
 name = "bloodup-archive"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bloodup-core",
  "filetime",
@@ -97,7 +97,7 @@ dependencies = [
 
 [[package]]
 name = "bloodup-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "sha2",
@@ -105,7 +105,7 @@ dependencies = [
 
 [[package]]
 name = "bloodup-doctor"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bloodup-core",
  "serde",
@@ -114,8 +114,9 @@ dependencies = [
 
 [[package]]
 name = "bloodup-net"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
+ "aws-lc-rs",
  "bloodup-core",
  "serde",
  "serde_json",
@@ -125,7 +126,7 @@ dependencies = [
 
 [[package]]
 name = "bloodup-shim"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bloodup-core",
  "winreg",

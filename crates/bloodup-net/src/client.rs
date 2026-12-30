@@ -70,10 +70,7 @@ impl NetClient {
             .timeout_recv_body(Some(Duration::from_secs(300)))
             .max_redirects(5)
             .build();
-        let release_base = std::env::var("BLOOD_RELEASE_URL")
-            .ok()
-            .filter(|s| !s.trim().is_empty())
-            .unwrap_or_else(|| DEFAULT_RELEASE_BASE.to_string());
+        let release_base = resolve_release_base();
         let github_token = std::env::var("GITHUB_TOKEN")
             .or_else(|_| std::env::var("GH_TOKEN"))
             .ok()
@@ -84,6 +81,30 @@ impl NetClient {
             github_token,
             user_agent: format!("bloodup/{user_agent_version}"),
         }
+    }
+
+    /// Reads raw binary bytes over HTTPS up to `max_bytes` (used for `.v2.sig` signatures).
+    pub fn get_bytes(&self, url: &str, max_bytes: u64) -> Result<Vec<u8>> {
+        ensure_https(url)?;
+        let mut req = self.agent.get(url).header("User-Agent", &self.user_agent);
+        if is_github_url(url)
+            && let Some(token) = &self.github_token
+        {
+            req = req.header("Authorization", &format!("Bearer {token}"));
+        }
+        let mut resp = req
+            .call()
+            .map_err(|e| NetError::Http(format!("{url}: {e}")))?;
+        let mut reader = resp.body_mut().as_reader().take(max_bytes + 1);
+        let mut buf = Vec::new();
+        reader.read_to_end(&mut buf)?;
+        if buf.len() as u64 > max_bytes {
+            return Err(NetError::SizeLimitExceeded {
+                limit: max_bytes,
+                actual: buf.len() as u64,
+            });
+        }
+        Ok(buf)
     }
 
     pub fn release_base(&self) -> &str {
@@ -187,4 +208,18 @@ pub fn ensure_https(url: &str) -> Result<()> {
 
 fn is_github_url(url: &str) -> bool {
     url.starts_with("https://api.github.com/") || url.starts_with("https://github.com/")
+}
+
+/// Resolves offline/enterprise mirror base URL in precedence order:
+/// `BLOODUP_DIST_SERVER` -> `BLOODUP_MIRROR` -> `BLOOD_RELEASE_URL` -> `https://anoma.ly`.
+pub fn resolve_release_base() -> String {
+    for key in ["BLOODUP_DIST_SERVER", "BLOODUP_MIRROR", "BLOOD_RELEASE_URL"] {
+        if let Ok(val) = std::env::var(key) {
+            let trimmed = val.trim();
+            if !trimmed.is_empty() {
+                return trimmed.to_string();
+            }
+        }
+    }
+    DEFAULT_RELEASE_BASE.to_string()
 }

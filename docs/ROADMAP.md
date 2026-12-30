@@ -17,11 +17,11 @@ BloodUp ships in focused vertical slices toward a lockstep `v1.0.0` CLI + GitHub
 - [x] Restored toolchain cache validation (`#641`), compiler problem matcher, and `node --test` integration tests.
 
 ## Phase 2 / Cycle 3 (`v0.3.0`)
-- [ ] Print `UPGRADE.md` highlights and `api-diff.txt` summary when upgrading Blood versions.
-- [ ] Optional agent `SKILL.md` refresh on upgrade (`#3980`).
-- [ ] `thorn` Ed25519 `.v2.sig` signature verification.
-- [ ] Windows tombstone reaper for locked `std-store` files during live upgrades.
-- [ ] Offline mirror support (`BLOODUP_DIST_SERVER` / `BLOODUP_MIRROR`).
+- [x] Print `UPGRADE.md` highlights and `api-diff.txt` summary when upgrading Blood versions.
+- [x] Optional agent `SKILL.md` refresh on upgrade (`#3980`).
+- [x] `thorn` Ed25519 `.v2.sig` signature verification.
+- [x] Windows tombstone reaper for locked `std-store` files during live upgrades.
+- [x] Offline mirror support (`BLOODUP_DIST_SERVER` / `BLOODUP_MIRROR`).
 
 ## Phase 3 / Cycle 4 (`v0.4.0`)
 - [ ] Scoop manifest (`bucket/bloodup.json`), WinGet YAML manifests, Homebrew formula, and `cargo-binstall` metadata.

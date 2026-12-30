@@ -3,7 +3,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
-use bloodup_archive::{ExtractOptions, extract_toolchain};
+use bloodup_archive::{ExtractOptions, extract_toolchain, reap_tombstones, remove_or_tombstone};
 use bloodup_core::checksum::to_lower_hex;
 use bloodup_core::{BloodPaths, BloodVersion, ChecksumList, Target};
 use bloodup_net::{NetClient, parse_anomaly_manifest, parse_github_latest_tag};
@@ -22,6 +22,7 @@ pub struct InstallArgs {
     pub offline: bool,
     pub skip_smoke: bool,
     pub no_modify_path: bool,
+    pub refresh_skill: bool,
 }
 
 #[derive(Serialize)]
@@ -36,6 +37,8 @@ pub fn install(args: InstallArgs) -> Result<ExitCode, String> {
     let target = Target::detect_host().map_err(|e| e.to_string())?;
     let dest_root = &paths.toolchains_dir;
     fs::create_dir_all(dest_root).map_err(|e| e.to_string())?;
+    let _ = reap_tombstones(dest_root);
+    let previous_latest = paths.list_installed().into_iter().last();
 
     if let Some(archive_path) = args.archive {
         let version = BloodVersion::parse_str(&args.version).map_err(|e| e.to_string())?;
@@ -53,6 +56,7 @@ pub fn install(args: InstallArgs) -> Result<ExitCode, String> {
         return finish_install(
             &paths,
             version,
+            previous_latest,
             &archive_path,
             "local-archive",
             &actual_sha,
@@ -60,6 +64,7 @@ pub fn install(args: InstallArgs) -> Result<ExitCode, String> {
             args.no_default,
             args.skip_smoke,
             args.no_modify_path,
+            args.refresh_skill,
         );
     }
 
@@ -84,6 +89,7 @@ pub fn install(args: InstallArgs) -> Result<ExitCode, String> {
     let result = finish_install(
         &paths,
         version,
+        previous_latest,
         &tmp_archive,
         &source_repo,
         &actual_sha,
@@ -91,6 +97,7 @@ pub fn install(args: InstallArgs) -> Result<ExitCode, String> {
         args.no_default,
         args.skip_smoke,
         args.no_modify_path,
+        args.refresh_skill,
     );
     let _ = fs::remove_file(&tmp_archive);
     result
@@ -100,6 +107,7 @@ pub fn install(args: InstallArgs) -> Result<ExitCode, String> {
 fn finish_install(
     paths: &BloodPaths,
     version: BloodVersion,
+    previous_latest: Option<BloodVersion>,
     archive_path: &Path,
     source_repo: &str,
     sha256: &str,
@@ -107,6 +115,7 @@ fn finish_install(
     no_default: bool,
     skip_smoke: bool,
     no_modify_path: bool,
+    refresh_skill: bool,
 ) -> Result<ExitCode, String> {
     let dest_dir = paths.toolchain_dir(version);
     println!("extracting Blood {version} to {}...", dest_dir.display());
@@ -162,6 +171,17 @@ fn finish_install(
             "installed Blood {version} ({} files)",
             report.files_extracted
         );
+    }
+
+    if previous_latest.is_some_and(|prev| prev < version) {
+        let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+        crate::upgrade_notes::print_upgrade_notes(paths, version, &cwd);
+    }
+    if refresh_skill {
+        match crate::upgrade_notes::sync_skill_md(paths, version, None) {
+            Ok(dst) => println!("synced SKILL.md to {}", dst.display()),
+            Err(e) => eprintln!("warning: could not refresh SKILL.md: {e}"),
+        }
     }
     Ok(ExitCode::SUCCESS)
 }
@@ -266,7 +286,10 @@ pub fn uninstall(version_spec: &str) -> Result<ExitCode, String> {
     if !dir.exists() {
         return Err(format!("Blood {version} is not installed"));
     }
-    fs::remove_dir_all(&dir).map_err(|e| e.to_string())?;
+    if remove_or_tombstone(&dir).map_err(|e| e.to_string())? {
+        println!("scheduled locked files in Blood {version} for cleanup on next run");
+    }
+    let _ = reap_tombstones(&paths.toolchains_dir);
     let mut settings = paths.load_settings();
     if settings.default_toolchain == Some(version) {
         settings.default_toolchain = paths.list_installed().into_iter().last();
@@ -356,6 +379,7 @@ pub fn update(check_only: bool, json: bool) -> Result<ExitCode, String> {
         offline: false,
         skip_smoke: false,
         no_modify_path: false,
+        refresh_skill: false,
     })
 }
 

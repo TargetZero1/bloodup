@@ -172,7 +172,7 @@ def generate_terminal_hero():
     f_mono_b = load_font(18, mono=True, bold=True)
     f_small = load_font(15, mono=True, bold=False)
 
-    d.text((w // 2 - 150, margin + 16), "bloodup v0.2.0  |  Windows x64  |  2.18 MB", font=f_title, fill=(168, 176, 194))
+    d.text((w // 2 - 150, margin + 16), "bloodup v0.3.0  |  Windows x64  |  2.19 MB", font=f_title, fill=(168, 176, 194))
 
     x = margin + 32
     y = margin + bar_h + 30
@@ -275,7 +275,7 @@ def generate_banner():
 
     # Pill badges (2 clean rows).
     pills_row1 = [
-        ("2.18 MB binary", (22, 101, 52, 110), (134, 239, 172, 255), (34, 197, 94, 130)),
+        ("2.19 MB binary", (22, 101, 52, 110), (134, 239, 172, 255), (34, 197, 94, 130)),
         ("Rust 2024", (124, 45, 18, 115), (253, 186, 116, 255), (249, 115, 22, 130)),
         ("unsafe_code = forbid", (15, 81, 50, 110), (110, 231, 183, 255), (16, 185, 129, 130)),
     ]
@@ -309,7 +309,7 @@ def generate_banner():
     for i, dot_c in enumerate([(229, 72, 77, 255), (234, 179, 8, 255), (34, 197, 94, 255)]):
         dx = tx + 22 + i * 20
         d.ellipse([dx - 5, ty + 16, dx + 5, ty + 26], fill=dot_c)
-    d.text((tx + 210, ty + 12), "bloodup v0.2.0", font=f_term_t, fill=(148, 163, 184, 255))
+    d.text((tx + 210, ty + 12), "bloodup v0.3.0", font=f_term_t, fill=(148, 163, 184, 255))
 
     cx = tx + 24
     cy = ty + 62

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
+### Added
+- Ed25519 `.v2.sig` signature verification for raw `thorn` binaries using the pinned public key from `anomalyco/thorn/.github/release/sign.sh` (`aws-lc-rs`, zero new binary dependencies).
+- Automatic `UPGRADE.md` digest and `api-diff.txt` count summary when upgrading Blood, plus a reminder when a `.blood-version` file exists (since `blood rewrite --apply` skips it).
+- `bloodup install --refresh-skill` and `bloodup skill sync [--version VER] [--dest PATH]` to copy `SKILL.md` from an installed toolchain (`#3980`).
+- Windows tombstone fallback (`remove_or_tombstone`) and automatic reaper (`reap_tombstones`) on `install`, `uninstall`, and `cache prune` for locked memory-mapped `std-store` files.
+- Offline/enterprise mirror precedence: `BLOODUP_DIST_SERVER` -> `BLOODUP_MIRROR` -> `BLOOD_RELEASE_URL` -> `https://anoma.ly`.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

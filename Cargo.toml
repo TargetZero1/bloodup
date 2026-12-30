@@ -10,7 +10,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/TargetZero1/bloodup"
@@ -30,6 +30,8 @@ bloodup-archive = { path = "crates/bloodup-archive" }
 bloodup-net = { path = "crates/bloodup-net" }
 bloodup-doctor = { path = "crates/bloodup-doctor" }
 bloodup-shim = { path = "crates/bloodup-shim" }
+
+aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
 
 clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
 clap_complete = "4"

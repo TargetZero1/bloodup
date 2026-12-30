@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS%20source-x64%20%2F%20arm64-0078D4?style=flat-square" alt="Platforms">
   <img src="https://img.shields.io/badge/made%20with-Rust%202024-e05a3a?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust 2024">
   <img src="https://img.shields.io/badge/unsafe__code-forbid-16a34a?style=flat-square" alt="forbid unsafe_code">
-  <img src="https://img.shields.io/badge/binary-2.18%20MB-22c55e?style=flat-square" alt="2.18 MB binary">
+  <img src="https://img.shields.io/badge/binary-2.19%20MB-22c55e?style=flat-square" alt="2.19 MB binary">
   <img src="https://img.shields.io/badge/Blood-v0.0.28%20tested-e5484d?style=flat-square" alt="Blood v0.0.28">
   <img src="https://img.shields.io/badge/license-MIT-555?style=flat-square" alt="MIT License">
 </p>
@@ -60,7 +60,7 @@
 
 ## Why BloodUp
 
-<p align="center"><b>2.18 MB</b> Windows binary · <b>12</b> Blood CLI tools · <b>4</b> Blood targets · <b>0</b> unsafe code · <b>0</b> telemetry</p>
+<p align="center"><b>2.19 MB</b> Windows binary · <b>12</b> Blood CLI tools · <b>4</b> Blood targets · <b>0</b> unsafe code · <b>0</b> telemetry</p>
 
 <table>
 <tr>
@@ -115,14 +115,14 @@ Outputs: `blood-version`, `blood-path`, and `cache-hit`.
 
 ## Install
 
-### Direct downloads (`v0.2.0`)
+### Direct downloads (`v0.3.0`)
 
 Grab the latest binary from [GitHub Releases](https://github.com/TargetZero1/bloodup/releases/latest). Every release includes `SHA256SUMS.txt` so you can verify your download.
 
 | Platform | File | Size |
 | :--- | :--- | :---: |
-| Windows x64 binary | `bloodup.exe` | 2.18 MB |
-| Windows x64 archive | `bloodup-v0.2.0-x86_64-pc-windows-msvc.zip` | 1.08 MB |
+| Windows x64 binary | `bloodup.exe` | 2.19 MB |
+| Windows x64 archive | `bloodup-v0.3.0-x86_64-pc-windows-msvc.zip` | 1.08 MB |
 
 Verify integrity after downloading:
 
@@ -148,8 +148,8 @@ cargo build --locked --release -p bloodup
 ```
 
 Upcoming in the roadmap ([`docs/ROADMAP.md`](docs/ROADMAP.md)):
-- **`v0.3.0`:** Upgrade note summaries (`UPGRADE.md` + `api-diff.txt`), `.blood-version` bump helper, `SKILL.md` refresh (`#3980`), `thorn` Ed25519 signature checks, and Windows tombstone reaping.
-- **`v0.4.0`:** Scoop bucket, Winget manifests, Homebrew formula, and `cargo-binstall` metadata.
+- **`v0.4.0`:** Scoop bucket, Winget manifests, Homebrew formula, `cargo-binstall` metadata, reproducible benchmarks, and launch drafts.
+- **`v1.0.0`:** Lockstep CLI + Action `v1.0.0` release with floating `@v1` tag.
 
 </details>
 
@@ -187,6 +187,10 @@ bloodup tools install all
 bloodup cache status
 bloodup cache prune --dry-run --max-gb 10
 
+# Refresh agent SKILL.md from an installed toolchain (#3980)
+bloodup skill sync
+bloodup install 0.0.28 --refresh-skill
+
 # Self-update or generate shell completions
 bloodup self update
 bloodup completions powershell
@@ -221,14 +225,15 @@ BloodUp targets concrete issues tracked in `anomalyco/blood`:
 
 - `anomalyco/blood` only publishes prebuilt compiler binaries for `linux-x86_64`, `linux-arm64`, `macos-arm64`, and `windows-x86_64` (no Intel Mac, no Windows ARM64, and no non-AVX2 Linux compiler release yet).
 - `thorn` on macOS requires macOS 26+.
-- `UPGRADE.md` summaries, `SKILL.md` refresh (`#3980`), and `thorn` Ed25519 signature verification ship in `v0.3.0`.
+- Scoop, Winget, Homebrew, and `cargo-binstall` distribution manifests ship in `v0.4.0`.
 
 ## Security and privacy
 
 Full details live in [`SECURITY.md`](SECURITY.md).
 
 - **Memory safety:** Every crate in the workspace compiles with `unsafe_code = "forbid"`.
-- **Fail-closed downloads:** HTTPS TLS 1.2+ only (`ureq` + `rustls`, zero `tokio`), 512 MiB archive cap, 1 MiB checksum file cap, strict `SHA256SUMS` parsing, and `revoked_versions` rejection on `anoma.ly` manifests.
+- **Fail-closed downloads:** HTTPS TLS 1.2+ only (`ureq` + `rustls`, zero `tokio`), 512 MiB archive cap, 1 MiB checksum file cap, strict `SHA256SUMS` parsing, `revoked_versions` rejection on `anoma.ly` manifests, and pinned Ed25519 `.v2.sig` verification for raw `thorn` binaries (`aws-lc-rs`).
+- **Offline mirrors:** Override the release server via `BLOODUP_DIST_SERVER`, `BLOODUP_MIRROR`, or `BLOOD_RELEASE_URL`.
 - **Safe extraction:** Validates every entry before writing to disk; rejects `..`, absolute paths, drive prefixes, symlinks, hardlinks, FIFOs, and device nodes; normalizes POSIX `go-w` permissions.
 - **Clean release builds:** Built with `opt-level = "z"`, fat LTO, stripping, `panic = "abort"`, `overflow-checks = true`, Rust `--remap-path-prefix`, and MSVC `/d1trimfile` (verified 0 ASCII and 0 UTF-16 local path leaks).
 - **Zero telemetry:** No accounts, no tracking, and no background network calls.
@@ -236,7 +241,7 @@ Full details live in [`SECURITY.md`](SECURITY.md).
 ## Community and what's next
 
 - **Bug reports and feature requests:** [Open an issue](https://github.com/TargetZero1/bloodup/issues/new/choose)
-- **Roadmap:** See [`docs/ROADMAP.md`](docs/ROADMAP.md) (`v0.3.0` upgrades/signatures -> `v0.4.0` package managers -> `v1.0.0` lockstep `@v1`).
+- **Roadmap:** See [`docs/ROADMAP.md`](docs/ROADMAP.md) (`v0.4.0` package managers -> `v1.0.0` lockstep `@v1`).
 - **Changes and contributing:** See [`CHANGELOG.md`](CHANGELOG.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - **Sibling project:** PyBlood (C11 `abi3` Python extensions for Blood) is planned after `v1.0.0`.
 
