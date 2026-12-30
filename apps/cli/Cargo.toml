@@ -1,0 +1,30 @@
+[package]
+name = "bloodup"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "bloodup"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+bloodup-archive.workspace = true
+bloodup-core.workspace = true
+bloodup-doctor.workspace = true
+bloodup-net.workspace = true
+bloodup-shim.workspace = true
+clap.workspace = true
+clap_complete.workspace = true
+self-replace.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+zip.workspace = true
