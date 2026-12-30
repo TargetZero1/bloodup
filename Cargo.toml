@@ -1,0 +1,53 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/bloodup-core",
+    "crates/bloodup-archive",
+    "crates/bloodup-net",
+    "crates/bloodup-doctor",
+    "crates/bloodup-shim",
+    "apps/cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/TargetZero1/bloodup"
+homepage = "https://github.com/TargetZero1/bloodup"
+authors = ["TargetZero1"]
+rust-version = "1.88"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[workspace.dependencies]
+bloodup-core = { path = "crates/bloodup-core" }
+bloodup-archive = { path = "crates/bloodup-archive" }
+bloodup-net = { path = "crates/bloodup-net" }
+bloodup-doctor = { path = "crates/bloodup-doctor" }
+bloodup-shim = { path = "crates/bloodup-shim" }
+
+clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+clap_complete = "4"
+filetime = "0.2"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+self-replace = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tar = { version = "0.4", default-features = false }
+ureq = { version = "3", default-features = false, features = ["rustls", "json"] }
+winreg = "0.55"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+overflow-checks = true
