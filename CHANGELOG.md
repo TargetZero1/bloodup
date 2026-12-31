@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+### Added
+- Scoop manifest (`bucket/bloodup.json`) with live `v0.4.0` SHA-256 hash and `autoupdate` config.
+- WinGet manifests (`packaging/winget/TargetZero1.BloodUp/*.yaml`, schema `1.10.0`) using nested portable zip install.
+- Homebrew formula (`packaging/homebrew/bloodup.rb`) and `[package.metadata.binstall]` in `apps/cli/Cargo.toml`.
+- Reproducible benchmark script (`docs/bench.ps1`) and recorded Windows x64 results (`docs/bench_results.json`).
+- Honest launch drafts in `docs/LAUNCH.md` for Show HN, `r/rust`, `r/opencode`, and `anomalyco/blood#8454`.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added

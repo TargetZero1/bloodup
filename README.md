@@ -23,6 +23,7 @@
 <p align="center">
   <a href="https://github.com/TargetZero1/bloodup/releases/latest"><b>Download latest</b></a> ·
   <a href="#github-action">GitHub Action</a> ·
+  <a href="#benchmarks">Benchmarks</a> ·
   <a href="#install">Install</a> ·
   <a href="#why-bloodup">Why BloodUp</a> ·
   <a href="#commands">Commands</a> ·
@@ -46,6 +47,7 @@
 - [Why BloodUp](#why-bloodup)
 - [How BloodUp compares](#how-bloodup-compares)
 - [GitHub Action](#github-action)
+- [Benchmarks](#benchmarks)
 - [Install](#install)
 - [Commands](#commands)
 - [Doctor and upstream gaps](#doctor-and-upstream-gaps)
@@ -87,10 +89,10 @@
 
 ## GitHub Action
 
-Use `TargetZero1/bloodup@v0.2.0` on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-15`, or `windows-latest` with real `v1/pkgs` caching (`#12527`), Windows `.blood-proof-mtimes` restoration, restored cache validation (`#641`), and inline Blood compiler PR annotations:
+Use `TargetZero1/bloodup@v0.4.0` on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-15`, or `windows-latest` with real `v1/pkgs` caching (`#12527`), Windows `.blood-proof-mtimes` restoration, restored cache validation (`#641`), and inline Blood compiler PR annotations:
 
 ```yaml
-- uses: TargetZero1/bloodup@v0.2.0
+- uses: TargetZero1/bloodup@v0.4.0
   with:
     version: auto          # reads workspace.blood, package.blood, or .blood-version; falls back to latest
     enable-cache: auto     # caches v1/pkgs; skips saving on release events
@@ -113,16 +115,46 @@ Use `TargetZero1/bloodup@v0.2.0` on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-
 
 Outputs: `blood-version`, `blood-path`, and `cache-hit`.
 
+## Benchmarks
+
+Measured end-to-end on Windows x64 (`v0.4.0` `bloodup.exe`, **2.19 MB**, median of 3 runs after warm-up) via [`docs/bench.ps1`](docs/bench.ps1) (raw output in [`docs/bench_results.json`](docs/bench_results.json)):
+
+| Operation | Median (ms) | Runs (ms) |
+| :--- | :---: | :--- |
+| Shell completions (`powershell`) | **12.8 ms** | 10.9, 12.8, 15.3 |
+| Tools catalog (`tools list --json`) | **13.6 ms** | 18.1, 10.5, 13.6 |
+| CLI startup (`--version`) | **13.9 ms** | 11.8, 14.2, 13.9 |
+| Cache status (`cache status --json`) | **14.9 ms** | 15.2, 11.8, 14.9 |
+| Offline install 50-proof ZIP + SHA-256 + mtimes | **79.1 ms** | 77.8, 79.1, 82.7 |
+| Full Windows probe (`doctor --json`) | **168.7 ms** | 153.3, 176.2, 168.7 |
+
 ## Install
 
-### Direct downloads (`v0.3.0`)
+### Package managers
+
+Windows Scoop bucket (live in this repo):
+
+```powershell
+scoop bucket add bloodup https://github.com/TargetZero1/bloodup
+scoop install bloodup/bloodup
+```
+
+Cargo Binstall metadata is configured in `apps/cli/Cargo.toml`:
+
+```sh
+cargo binstall bloodup
+```
+
+Winget manifests (`packaging/winget/TargetZero1.BloodUp/`) and Homebrew formula (`packaging/homebrew/bloodup.rb`) are included for submission and local taps.
+
+### Direct downloads (`v0.4.0`)
 
 Grab the latest binary from [GitHub Releases](https://github.com/TargetZero1/bloodup/releases/latest). Every release includes `SHA256SUMS.txt` so you can verify your download.
 
 | Platform | File | Size |
 | :--- | :--- | :---: |
 | Windows x64 binary | `bloodup.exe` | 2.19 MB |
-| Windows x64 archive | `bloodup-v0.3.0-x86_64-pc-windows-msvc.zip` | 1.08 MB |
+| Windows x64 archive | `bloodup-v0.4.0-x86_64-pc-windows-msvc.zip` | 1.08 MB |
 
 Verify integrity after downloading:
 
@@ -148,8 +180,7 @@ cargo build --locked --release -p bloodup
 ```
 
 Upcoming in the roadmap ([`docs/ROADMAP.md`](docs/ROADMAP.md)):
-- **`v0.4.0`:** Scoop bucket, Winget manifests, Homebrew formula, `cargo-binstall` metadata, reproducible benchmarks, and launch drafts.
-- **`v1.0.0`:** Lockstep CLI + Action `v1.0.0` release with floating `@v1` tag.
+- **`v1.0.0`:** Lockstep CLI + Action `v1.0.0` release with floating `@v1` tag, then bootstrap `TargetZero1/pyblood`.
 
 </details>
 
@@ -225,7 +256,7 @@ BloodUp targets concrete issues tracked in `anomalyco/blood`:
 
 - `anomalyco/blood` only publishes prebuilt compiler binaries for `linux-x86_64`, `linux-arm64`, `macos-arm64`, and `windows-x86_64` (no Intel Mac, no Windows ARM64, and no non-AVX2 Linux compiler release yet).
 - `thorn` on macOS requires macOS 26+.
-- Scoop, Winget, Homebrew, and `cargo-binstall` distribution manifests ship in `v0.4.0`.
+- Scoop, Winget, and Homebrew manifests are staged in-repo (`bucket/`, `packaging/`); submission to upstream registries tracks `v1.0.0`.
 
 ## Security and privacy
 
@@ -241,7 +272,7 @@ Full details live in [`SECURITY.md`](SECURITY.md).
 ## Community and what's next
 
 - **Bug reports and feature requests:** [Open an issue](https://github.com/TargetZero1/bloodup/issues/new/choose)
-- **Roadmap:** See [`docs/ROADMAP.md`](docs/ROADMAP.md) (`v0.4.0` package managers -> `v1.0.0` lockstep `@v1`).
+- **Roadmap:** See [`docs/ROADMAP.md`](docs/ROADMAP.md) (`v1.0.0` lockstep `@v1`, then `TargetZero1/pyblood`).
 - **Changes and contributing:** See [`CHANGELOG.md`](CHANGELOG.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - **Sibling project:** PyBlood (C11 `abi3` Python extensions for Blood) is planned after `v1.0.0`.
 
@@ -300,9 +331,11 @@ bloodup/
 ├── crates/bloodup-net/        HTTPS ureq/rustls client for anoma.ly and GitHub Releases
 ├── crates/bloodup-doctor/     Cross-platform environment and Blood cache diagnostics
 ├── crates/bloodup-shim/       Hardlink proxy dispatcher, smoke test, safe Windows PATH updater
+├── bucket/bloodup.json        Scoop bucket manifest
+├── packaging/                 Winget manifests and Homebrew formula
 ├── scripts/build-windows.ps1  Local path-remapped release builder and SHA256SUMS generator
 ├── .github/                   Issue/PR templates and blood-problem-matcher.json
-└── docs/                      ADR 001, roadmap, brand asset script, logo, banner, hero image
+└── docs/                      ADR 001, roadmap, bench.ps1, LAUNCH.md, brand assets
 ```
 
 Requires Rust 1.88+ (Edition 2024) and Node 22+/24+ (for Action builds).

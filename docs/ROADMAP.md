@@ -24,9 +24,9 @@ BloodUp ships in focused vertical slices toward a lockstep `v1.0.0` CLI + GitHub
 - [x] Offline mirror support (`BLOODUP_DIST_SERVER` / `BLOODUP_MIRROR`).
 
 ## Phase 3 / Cycle 4 (`v0.4.0`)
-- [ ] Scoop manifest (`bucket/bloodup.json`), WinGet YAML manifests, Homebrew formula, and `cargo-binstall` metadata.
-- [ ] Reproducible `docs/bench.ps1` measuring binary size, cold start, shim overhead, and archive extraction speed.
-- [ ] `docs/LAUNCH.md` drafts for Show HN, `r/rust`, `r/opencode`, and `anomalyco/blood#8454`.
+- [x] Scoop manifest (`bucket/bloodup.json`), WinGet YAML manifests, Homebrew formula, and `cargo-binstall` metadata.
+- [x] Reproducible `docs/bench.ps1` measuring binary size, cold start, shim overhead, and archive extraction speed.
+- [x] `docs/LAUNCH.md` drafts for Show HN, `r/rust`, `r/opencode`, and `anomalyco/blood#8454`.
 
 ## Milestone (`v1.0.0`)
 - [ ] Lockstep `v1.0.0` CLI + root `action.yml` release with floating `v1` tag.
