@@ -1,0 +1,63 @@
+{
+    "version":  "bloodup 0.4.0",
+    "platform":  "windows-x64",
+    "binary_bytes":  2299904,
+    "binary_mb":  2.19,
+    "measured_at":  "2026-12-31T20:26:20Z",
+    "results":  [
+                    {
+                        "operation":  "CLI startup (--version)",
+                        "median_ms":  13.9,
+                        "runs_ms":  [
+                                        11.8,
+                                        14.2,
+                                        13.9
+                                    ]
+                    },
+                    {
+                        "operation":  "Tools catalog (tools list --json)",
+                        "median_ms":  13.6,
+                        "runs_ms":  [
+                                        18.1,
+                                        10.5,
+                                        13.6
+                                    ]
+                    },
+                    {
+                        "operation":  "Cache status (cache status --json)",
+                        "median_ms":  14.9,
+                        "runs_ms":  [
+                                        15.2,
+                                        11.8,
+                                        14.9
+                                    ]
+                    },
+                    {
+                        "operation":  "Shell completions (powershell)",
+                        "median_ms":  12.8,
+                        "runs_ms":  [
+                                        10.9,
+                                        12.8,
+                                        15.3
+                                    ]
+                    },
+                    {
+                        "operation":  "Doctor probe (doctor --json)",
+                        "median_ms":  168.7,
+                        "runs_ms":  [
+                                        153.3,
+                                        176.2,
+                                        168.7
+                                    ]
+                    },
+                    {
+                        "operation":  "Offline install 50-proof ZIP + SHA256 + mtimes",
+                        "median_ms":  79.1,
+                        "runs_ms":  [
+                                        77.8,
+                                        79.1,
+                                        82.7
+                                    ]
+                    }
+                ]
+}

@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+
+PackageIdentifier: TargetZero1.BloodUp
+PackageVersion: 0.4.0
+PackageLocale: en-US
+Publisher: TargetZero1
+PublisherUrl: https://github.com/TargetZero1
+PublisherSupportUrl: https://github.com/TargetZero1/bloodup/issues
+PackageName: BloodUp
+PackageUrl: https://github.com/TargetZero1/bloodup
+License: MIT
+LicenseUrl: https://github.com/TargetZero1/bloodup/blob/main/LICENSE
+ShortDescription: Cross-platform toolchain manager, doctor, and CLI suite installer for the Blood programming language.
+Tags:
+  - blood
+  - blood-lang
+  - toolchain
+  - compiler
+  - cli
+  - rust
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

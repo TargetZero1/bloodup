@@ -28,3 +28,8 @@ sha2.workspace = true
 
 [dev-dependencies]
 zip.workspace = true
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/bloodup-v{ version }-{ target }.zip"
+pkg-fmt = "zip"
+bin-dir = "{ bin }{ binary-ext }"
