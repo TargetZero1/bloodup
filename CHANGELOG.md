@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-01
+
+### Changed
+- First stable lockstep release for both the `bloodup` Rust CLI and the root `action.yml` (`uses: TargetZero1/bloodup@v1` floating major tag).
+- Verified live against `anomalyco/blood` `v0.0.29` (`anoma.ly` stable manifest `sequence: 10`, `CACHE_FORMAT=52`, `OLDEST_CHECKOUT_PIN=0.0.29`) and `anomalyco/thorn` `v0.3.17`.
+- Updated Scoop, WinGet, Homebrew, benchmarks, README, and brand assets to `v1.0.0`.
+
 ## [0.4.0] - 2027-01-01
 
 ### Added

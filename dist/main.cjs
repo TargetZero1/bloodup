@@ -75909,7 +75909,7 @@ function parseAnomalyManifest(jsonText, targetKey, baseUrl = DEFAULT_RELEASE_BAS
 async function fetchTextHttps(url, githubToken) {
   if (!url.startsWith("https://"))
     throw new Error(`Refusing non-HTTPS URL: ${url}`);
-  let headers = { "User-Agent": "bloodup-action/0.2.0" };
+  let headers = { "User-Agent": "bloodup-action/1.0.0" };
   githubToken && (url.startsWith("https://api.github.com/") || url.startsWith("https://github.com/")) && (headers.Authorization = `Bearer ${githubToken}`);
   let res = await fetch(url, { headers });
   if (!res.ok)

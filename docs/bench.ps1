@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 
 if (-not $Bin) {
     $candidates = @(
-        (Join-Path $PSScriptRoot "..\release\v0.4.0\bloodup.exe"),
+        (Join-Path $PSScriptRoot "..\release\v1.0.0\bloodup.exe"),
         (Join-Path $PSScriptRoot "..\target\release\bloodup.exe")
     )
     foreach ($c in $candidates) {

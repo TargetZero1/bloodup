@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/made%20with-Rust%202024-e05a3a?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust 2024">
   <img src="https://img.shields.io/badge/unsafe__code-forbid-16a34a?style=flat-square" alt="forbid unsafe_code">
   <img src="https://img.shields.io/badge/binary-2.19%20MB-22c55e?style=flat-square" alt="2.19 MB binary">
-  <img src="https://img.shields.io/badge/Blood-v0.0.28%20tested-e5484d?style=flat-square" alt="Blood v0.0.28">
+  <img src="https://img.shields.io/badge/Blood-v0.0.29%20tested-e5484d?style=flat-square" alt="Blood v0.0.29">
   <img src="https://img.shields.io/badge/license-MIT-555?style=flat-square" alt="MIT License">
 </p>
 
@@ -89,10 +89,10 @@
 
 ## GitHub Action
 
-Use `TargetZero1/bloodup@v0.4.0` on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-15`, or `windows-latest` with real `v1/pkgs` caching (`#12527`), Windows `.blood-proof-mtimes` restoration, restored cache validation (`#641`), and inline Blood compiler PR annotations:
+Use `TargetZero1/bloodup@v1` on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-15`, or `windows-latest` with real `v1/pkgs` caching (`#12527`), Windows `.blood-proof-mtimes` restoration, restored cache validation (`#641`), and inline Blood compiler PR annotations:
 
 ```yaml
-- uses: TargetZero1/bloodup@v0.4.0
+- uses: TargetZero1/bloodup@v1
   with:
     version: auto          # reads workspace.blood, package.blood, or .blood-version; falls back to latest
     enable-cache: auto     # caches v1/pkgs; skips saving on release events
@@ -117,16 +117,16 @@ Outputs: `blood-version`, `blood-path`, and `cache-hit`.
 
 ## Benchmarks
 
-Measured end-to-end on Windows x64 (`v0.4.0` `bloodup.exe`, **2.19 MB**, median of 3 runs after warm-up) via [`docs/bench.ps1`](docs/bench.ps1) (raw output in [`docs/bench_results.json`](docs/bench_results.json)):
+Measured end-to-end on Windows x64 (`v1.0.0` `bloodup.exe`, **2.19 MB**, median of 3 runs after warm-up) via [`docs/bench.ps1`](docs/bench.ps1) (raw output in [`docs/bench_results.json`](docs/bench_results.json)):
 
 | Operation | Median (ms) | Runs (ms) |
 | :--- | :---: | :--- |
-| Shell completions (`powershell`) | **12.8 ms** | 10.9, 12.8, 15.3 |
-| Tools catalog (`tools list --json`) | **13.6 ms** | 18.1, 10.5, 13.6 |
-| CLI startup (`--version`) | **13.9 ms** | 11.8, 14.2, 13.9 |
-| Cache status (`cache status --json`) | **14.9 ms** | 15.2, 11.8, 14.9 |
-| Offline install 50-proof ZIP + SHA-256 + mtimes | **79.1 ms** | 77.8, 79.1, 82.7 |
-| Full Windows probe (`doctor --json`) | **168.7 ms** | 153.3, 176.2, 168.7 |
+| Cache status (`cache status --json`) | **28.9 ms** | 34.4, 28.9, 28.5 |
+| Tools catalog (`tools list --json`) | **32.1 ms** | 32.1, 30.7, 36.5 |
+| CLI startup (`--version`) | **33.5 ms** | 33.5, 42.5, 26.7 |
+| Shell completions (`powershell`) | **34.9 ms** | 34.9, 44.3, 32.6 |
+| Offline install 50-proof ZIP + SHA-256 + mtimes | **224.1 ms** | 211.2, 224.1, 244.4 |
+| Full Windows probe (`doctor --json`) | **363.5 ms** | 363.5, 343.9, 459.2 |
 
 ## Install
 
@@ -147,14 +147,14 @@ cargo binstall bloodup
 
 Winget manifests (`packaging/winget/TargetZero1.BloodUp/`) and Homebrew formula (`packaging/homebrew/bloodup.rb`) are included for submission and local taps.
 
-### Direct downloads (`v0.4.0`)
+### Direct downloads (`v1.0.0`)
 
 Grab the latest binary from [GitHub Releases](https://github.com/TargetZero1/bloodup/releases/latest). Every release includes `SHA256SUMS.txt` so you can verify your download.
 
 | Platform | File | Size |
 | :--- | :--- | :---: |
 | Windows x64 binary | `bloodup.exe` | 2.19 MB |
-| Windows x64 archive | `bloodup-v0.4.0-x86_64-pc-windows-msvc.zip` | 1.08 MB |
+| Windows x64 archive | `bloodup-v1.0.0-x86_64-pc-windows-msvc.zip` | 1.08 MB |
 
 Verify integrity after downloading:
 
@@ -196,17 +196,17 @@ bloodup update --check --json
 bloodup install latest
 
 # Install a pinned version without changing default
-bloodup install 0.0.28 --no-default
+bloodup install 0.0.29 --no-default
 
 # Offline install from verified local files
-bloodup install 0.0.28 --archive blood-0.0.28-windows-x86_64.zip --checksums SHA256SUMS.txt
+bloodup install 0.0.29 --archive blood-0.0.29-windows-x86_64.zip --checksums SHA256SUMS.txt
 
 # List, switch, inspect, run, or uninstall toolchains
 bloodup list
-bloodup default 0.0.28
+bloodup default 0.0.29
 bloodup which
-bloodup run 0.0.28 -- check
-bloodup uninstall 0.0.27
+bloodup run 0.0.29 -- check
+bloodup uninstall 0.0.28
 
 # Manage thorn and the 11 first-party Blood CLI tools
 bloodup tools list
@@ -220,7 +220,7 @@ bloodup cache prune --dry-run --max-gb 10
 
 # Refresh agent SKILL.md from an installed toolchain (#3980)
 bloodup skill sync
-bloodup install 0.0.28 --refresh-skill
+bloodup install 0.0.29 --refresh-skill
 
 # Self-update or generate shell completions
 bloodup self update
@@ -256,7 +256,7 @@ BloodUp targets concrete issues tracked in `anomalyco/blood`:
 
 - `anomalyco/blood` only publishes prebuilt compiler binaries for `linux-x86_64`, `linux-arm64`, `macos-arm64`, and `windows-x86_64` (no Intel Mac, no Windows ARM64, and no non-AVX2 Linux compiler release yet).
 - `thorn` on macOS requires macOS 26+.
-- Scoop, Winget, and Homebrew manifests are staged in-repo (`bucket/`, `packaging/`); submission to upstream registries tracks `v1.0.0`.
+- Scoop, Winget, and Homebrew manifests are staged in-repo (`bucket/`, `packaging/`) for submission to upstream registries.
 
 ## Security and privacy
 
@@ -272,9 +272,9 @@ Full details live in [`SECURITY.md`](SECURITY.md).
 ## Community and what's next
 
 - **Bug reports and feature requests:** [Open an issue](https://github.com/TargetZero1/bloodup/issues/new/choose)
-- **Roadmap:** See [`docs/ROADMAP.md`](docs/ROADMAP.md) (`v1.0.0` lockstep `@v1`, then `TargetZero1/pyblood`).
+- **Roadmap:** See [`docs/ROADMAP.md`](docs/ROADMAP.md) (`v1.0.0` shipped; tracking upstream `anomalyco/blood` and `thorn` releases).
 - **Changes and contributing:** See [`CHANGELOG.md`](CHANGELOG.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- **Sibling project:** PyBlood (C11 `abi3` Python extensions for Blood) is planned after `v1.0.0`.
+- **Sibling project:** [PyBlood](https://github.com/TargetZero1/pyblood) (C11 `abi3` Python extensions for Blood).
 
 ## Star History
 

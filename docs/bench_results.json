@@ -1,62 +1,62 @@
 {
-    "version":  "bloodup 0.4.0",
+    "version":  "bloodup 1.0.0",
     "platform":  "windows-x64",
     "binary_bytes":  2299904,
     "binary_mb":  2.19,
-    "measured_at":  "2026-12-31T20:26:20Z",
+    "measured_at":  "2027-01-01T02:27:38Z",
     "results":  [
                     {
                         "operation":  "CLI startup (--version)",
-                        "median_ms":  13.9,
+                        "median_ms":  33.5,
                         "runs_ms":  [
-                                        11.8,
-                                        14.2,
-                                        13.9
+                                        33.5,
+                                        42.5,
+                                        26.7
                                     ]
                     },
                     {
                         "operation":  "Tools catalog (tools list --json)",
-                        "median_ms":  13.6,
+                        "median_ms":  32.1,
                         "runs_ms":  [
-                                        18.1,
-                                        10.5,
-                                        13.6
+                                        32.1,
+                                        30.7,
+                                        36.5
                                     ]
                     },
                     {
                         "operation":  "Cache status (cache status --json)",
-                        "median_ms":  14.9,
+                        "median_ms":  28.9,
                         "runs_ms":  [
-                                        15.2,
-                                        11.8,
-                                        14.9
+                                        34.4,
+                                        28.9,
+                                        28.5
                                     ]
                     },
                     {
                         "operation":  "Shell completions (powershell)",
-                        "median_ms":  12.8,
+                        "median_ms":  34.9,
                         "runs_ms":  [
-                                        10.9,
-                                        12.8,
-                                        15.3
+                                        34.9,
+                                        44.3,
+                                        32.6
                                     ]
                     },
                     {
                         "operation":  "Doctor probe (doctor --json)",
-                        "median_ms":  168.7,
+                        "median_ms":  363.5,
                         "runs_ms":  [
-                                        153.3,
-                                        176.2,
-                                        168.7
+                                        363.5,
+                                        343.9,
+                                        459.2
                                     ]
                     },
                     {
                         "operation":  "Offline install 50-proof ZIP + SHA256 + mtimes",
-                        "median_ms":  79.1,
+                        "median_ms":  224.1,
                         "runs_ms":  [
-                                        77.8,
-                                        79.1,
-                                        82.7
+                                        211.2,
+                                        224.1,
+                                        244.4
                                     ]
                     }
                 ]

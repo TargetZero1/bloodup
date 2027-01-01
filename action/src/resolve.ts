@@ -267,7 +267,7 @@ export async function fetchTextHttps(url: string, githubToken?: string): Promise
   if (!url.startsWith("https://")) {
     throw new Error(`Refusing non-HTTPS URL: ${url}`);
   }
-  const headers: Record<string, string> = { "User-Agent": "bloodup-action/0.2.0" };
+  const headers: Record<string, string> = { "User-Agent": "bloodup-action/1.0.0" };
   if (
     githubToken &&
     (url.startsWith("https://api.github.com/") || url.startsWith("https://github.com/"))

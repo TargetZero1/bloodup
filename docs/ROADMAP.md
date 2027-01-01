@@ -29,5 +29,6 @@ BloodUp ships in focused vertical slices toward a lockstep `v1.0.0` CLI + GitHub
 - [x] `docs/LAUNCH.md` drafts for Show HN, `r/rust`, `r/opencode`, and `anomalyco/blood#8454`.
 
 ## Milestone (`v1.0.0`)
-- [ ] Lockstep `v1.0.0` CLI + root `action.yml` release with floating `v1` tag.
-- [ ] Start `TargetZero1/pyblood` from the PyBlood architecture blueprint.
+- [x] Lockstep `v1.0.0` CLI + root `action.yml` release with floating `v1` tag.
+- [x] Verified live against `anomalyco/blood` `v0.0.29` and `thorn` `v0.3.17`.
+- [x] Hand off PyBlood track to active `TargetZero1/pyblood` repo.
