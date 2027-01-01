@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/made%20with-Rust%202024-e05a3a?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust 2024">
   <img src="https://img.shields.io/badge/unsafe__code-forbid-16a34a?style=flat-square" alt="forbid unsafe_code">
   <img src="https://img.shields.io/badge/binary-2.19%20MB-22c55e?style=flat-square" alt="2.19 MB binary">
-  <img src="https://img.shields.io/badge/Blood-v0.0.29%20tested-e5484d?style=flat-square" alt="Blood v0.0.29">
+  <img src="https://img.shields.io/badge/Blood-v0.0.30%20tested-e5484d?style=flat-square" alt="Blood v0.0.30">
   <img src="https://img.shields.io/badge/license-MIT-555?style=flat-square" alt="MIT License">
 </p>
 
@@ -62,7 +62,7 @@
 
 ## Why BloodUp
 
-<p align="center"><b>2.19 MB</b> Windows binary · <b>12</b> Blood CLI tools · <b>4</b> Blood targets · <b>0</b> unsafe code · <b>0</b> telemetry</p>
+<p align="center"><b>2.19 MB</b> Windows binary · <b>20</b> Blood CLI tools · <b>4</b> Blood targets · <b>0</b> unsafe code · <b>0</b> telemetry</p>
 
 <table>
 <tr>
@@ -72,14 +72,14 @@
 </tr>
 <tr>
 <td width="33%" valign="top"><b>Dual release sources</b><br>Reads <code>anoma.ly/release/&lt;app&gt;/cli/stable.json</code> (rejecting <code>revoked_versions</code> and avoiding GitHub API rate limits) and falls back to GitHub Releases with fail-closed <code>SHA256SUMS.txt</code> checks.</td>
-<td width="33%" valign="top"><b>One CLI for the full suite</b><br>Installs and updates the Blood compiler plus <code>thorn</code> and all 11 first-party CLI tools (<code>bgrep</code>, <code>bfd</code>, <code>bdu</code>, <code>bjq</code>, <code>bawk</code>, <code>bpm</code>, <code>bcsv</code>, <code>bdiff</code>, <code>bsort</code>, <code>btoml</code>, <code>blood-tools</code>).</td>
+<td width="33%" valign="top"><b>One CLI for the full suite</b><br>Installs and updates the Blood compiler plus <code>thorn</code> and all 19 first-party CLI tools (<code>bgrep</code>, <code>bfd</code>, <code>bdu</code>, <code>bjq</code>, <code>bawk</code>, <code>bpm</code>, <code>bcsv</code>, <code>bdiff</code>, <code>bsort</code>, <code>btoml</code>, <code>blood-tools</code>, <code>bbat</code>, <code>bbench</code>, <code>bfzf</code>, <code>blood-loc</code>, <code>blood-sd</code>, <code>bmd</code>, <code>bsed</code>, <code>bwc</code>).</td>
 <td width="33%" valign="top"><b>Actionable <code>bloodup doctor</code></b><br>Catches missing AVX2 (<code>#4092</code>), missing Clang/<code>lld-link</code>/MSVC, ambient <code>INCLUDE</code> (<code>#7991</code>), <code>LongPathsEnabled=0</code> (<code>#2108</code>), <code>BLOOD_HOME</code> drift (<code>#3492</code>), PATH shadowing, and corrupt <code>sysroot.k2</code>.</td>
 </tr>
 </table>
 
 ## How BloodUp compares
 
-| Tool | Multi-version Windows | `.blood-proof-mtimes` | `thorn` + 11 CLI tools | Cross-platform `doctor` | `v1/pkgs` cache path |
+| Tool | Multi-version Windows | `.blood-proof-mtimes` | `thorn` + 19 CLI tools | Cross-platform `doctor` | `v1/pkgs` cache path |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **BloodUp CLI + Action** | Yes | Yes (100-ns UTC) | Yes | Yes (JSON + fix hints) | Yes (`#12527`) |
 | `install.sh` (official) | POSIX only | N/A | No | Minimal | N/A |
@@ -147,14 +147,14 @@ cargo binstall bloodup
 
 Winget manifests (`packaging/winget/TargetZero1.BloodUp/`) and Homebrew formula (`packaging/homebrew/bloodup.rb`) are included for submission and local taps.
 
-### Direct downloads (`v1.0.0`)
+### Direct downloads (`v1.1.0`)
 
 Grab the latest binary from [GitHub Releases](https://github.com/TargetZero1/bloodup/releases/latest). Every release includes `SHA256SUMS.txt` so you can verify your download.
 
 | Platform | File | Size |
 | :--- | :--- | :---: |
 | Windows x64 binary | `bloodup.exe` | 2.19 MB |
-| Windows x64 archive | `bloodup-v1.0.0-x86_64-pc-windows-msvc.zip` | 1.08 MB |
+| Windows x64 archive | `bloodup-v1.1.0-x86_64-pc-windows-msvc.zip` | 1.08 MB |
 
 Verify integrity after downloading:
 
@@ -196,19 +196,19 @@ bloodup update --check --json
 bloodup install latest
 
 # Install a pinned version without changing default
-bloodup install 0.0.29 --no-default
+bloodup install 0.0.30 --no-default
 
 # Offline install from verified local files
-bloodup install 0.0.29 --archive blood-0.0.29-windows-x86_64.zip --checksums SHA256SUMS.txt
+bloodup install 0.0.30 --archive blood-0.0.30-windows-x86_64.zip --checksums SHA256SUMS.txt
 
 # List, switch, inspect, run, or uninstall toolchains
 bloodup list
-bloodup default 0.0.29
+bloodup default 0.0.30
 bloodup which
-bloodup run 0.0.29 -- check
-bloodup uninstall 0.0.28
+bloodup run 0.0.30 -- check
+bloodup uninstall 0.0.29
 
-# Manage thorn and the 11 first-party Blood CLI tools
+# Manage thorn and the 19 first-party Blood CLI tools
 bloodup tools list
 bloodup tools install thorn
 bloodup tools install bgrep bjq
@@ -220,7 +220,7 @@ bloodup cache prune --dry-run --max-gb 10
 
 # Refresh agent SKILL.md from an installed toolchain (#3980)
 bloodup skill sync
-bloodup install 0.0.29 --refresh-skill
+bloodup install 0.0.30 --refresh-skill
 
 # Self-update or generate shell completions
 bloodup self update

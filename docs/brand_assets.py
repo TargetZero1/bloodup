@@ -172,7 +172,7 @@ def generate_terminal_hero():
     f_mono_b = load_font(18, mono=True, bold=True)
     f_small = load_font(15, mono=True, bold=False)
 
-    d.text((w // 2 - 150, margin + 16), "bloodup v1.0.0  |  Windows x64  |  2.19 MB", font=f_title, fill=(168, 176, 194))
+    d.text((w // 2 - 150, margin + 16), "bloodup v1.1.0  |  Windows x64  |  2.19 MB", font=f_title, fill=(168, 176, 194))
 
     x = margin + 32
     y = margin + bar_h + 30
@@ -217,14 +217,14 @@ def generate_terminal_hero():
     d.text((x, y), "$ ", font=f_mono_b, fill=(229, 72, 77))
     d.text((x + 22, y), "bloodup update --check --json", font=f_mono_b, fill=(242, 245, 250))
     y += lh + 4
-    d.text((x, y), '{ "installed": null, "latest": "0.0.29", "up_to_date": false }', font=f_mono, fill=(125, 211, 252))
+    d.text((x, y), '{ "installed": null, "latest": "0.0.30", "up_to_date": false }', font=f_mono, fill=(125, 211, 252))
     y += lh + 14
 
     # Command 3: bloodup install
     d.text((x, y), "$ ", font=f_mono_b, fill=(229, 72, 77))
-    d.text((x + 22, y), "bloodup install 0.0.29", font=f_mono_b, fill=(242, 245, 250))
+    d.text((x + 22, y), "bloodup install 0.0.30", font=f_mono_b, fill=(242, 245, 250))
     y += lh + 2
-    d.text((x, y), "downloading Blood 0.0.29 (windows-x64)... sha256 verified | proof mtimes restored", font=f_small, fill=(156, 163, 175))
+    d.text((x, y), "downloading Blood 0.0.30 (windows-x64)... sha256 verified | proof mtimes restored", font=f_small, fill=(156, 163, 175))
 
     img.save(IMAGES_DIR / "bloodup-doctor.png", "PNG", optimize=True)
 
@@ -281,7 +281,7 @@ def generate_banner():
     ]
     pills_row2 = [
         ("Windows · Linux · macOS", (30, 41, 59, 200), (203, 213, 225, 255), (71, 85, 105, 180)),
-        ("Blood v0.0.29 + thorn + 11 tools", (127, 29, 29, 120), (254, 202, 202, 255), (229, 72, 77, 150)),
+        ("Blood v0.0.30 + thorn + 19 tools", (127, 29, 29, 120), (254, 202, 202, 255), (229, 72, 77, 150)),
     ]
     for row_idx, row in enumerate([pills_row1, pills_row2]):
         px = lx
@@ -309,7 +309,7 @@ def generate_banner():
     for i, dot_c in enumerate([(229, 72, 77, 255), (234, 179, 8, 255), (34, 197, 94, 255)]):
         dx = tx + 22 + i * 20
         d.ellipse([dx - 5, ty + 16, dx + 5, ty + 26], fill=dot_c)
-    d.text((tx + 210, ty + 12), "bloodup v1.0.0", font=f_term_t, fill=(148, 163, 184, 255))
+    d.text((tx + 210, ty + 12), "bloodup v1.1.0", font=f_term_t, fill=(148, 163, 184, 255))
 
     cx = tx + 24
     cy = ty + 62
@@ -336,7 +336,7 @@ def generate_banner():
     cy += 16
     d.line([(cx, cy - 8), (tx + tw_card - 24, cy - 8)], fill=(42, 48, 62, 255), width=1)
     d.text((cx, cy), "$ ", font=f_term_b, fill=(229, 72, 77, 255))
-    d.text((cx + 20, cy), "bloodup install 0.0.29", font=f_term_b, fill=(242, 245, 250, 255))
+    d.text((cx + 20, cy), "bloodup install 0.0.30", font=f_term_b, fill=(242, 245, 250, 255))
     cy += lh + 2
     d.text((cx, cy), "sha256 verified  |  proof mtimes restored", font=f_term, fill=(134, 239, 172, 255))
     cy += lh + 2

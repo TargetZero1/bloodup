@@ -75745,7 +75745,15 @@ var fs3 = __toESM(require("node:fs")), path3 = __toESM(require("node:path")), DE
   "bdiff",
   "bsort",
   "btoml",
-  "blood-tools"
+  "blood-tools",
+  "bbat",
+  "bbench",
+  "bfzf",
+  "blood-loc",
+  "blood-sd",
+  "bmd",
+  "bsed",
+  "bwc"
 ]);
 function detectRunnerTarget(platform, arch) {
   if (platform === "linux" && arch === "x64")
@@ -75909,7 +75917,7 @@ function parseAnomalyManifest(jsonText, targetKey, baseUrl = DEFAULT_RELEASE_BAS
 async function fetchTextHttps(url, githubToken) {
   if (!url.startsWith("https://"))
     throw new Error(`Refusing non-HTTPS URL: ${url}`);
-  let headers = { "User-Agent": "bloodup-action/1.0.0" };
+  let headers = { "User-Agent": "bloodup-action/1.1.0" };
   githubToken && (url.startsWith("https://api.github.com/") || url.startsWith("https://github.com/")) && (headers.Authorization = `Bearer ${githubToken}`);
   let res = await fetch(url, { headers });
   if (!res.ok)

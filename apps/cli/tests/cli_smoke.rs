@@ -36,7 +36,7 @@ fn cli_help_tools_list_and_doctor_json() {
         .unwrap();
     assert!(tools.status.success());
     let parsed: serde_json::Value = serde_json::from_slice(&tools.stdout).unwrap();
-    assert_eq!(parsed.as_array().unwrap().len(), 12);
+    assert_eq!(parsed.as_array().unwrap().len(), 20);
 
     let doc = Command::new(bin_path())
         .args(["doctor", "--json"])

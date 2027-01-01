@@ -154,18 +154,22 @@ fn check_clang() -> CheckItem {
         };
     };
     let major = parse_clang_major(&output);
+    let is_apple = output.contains("Apple clang");
+    let min_major = required_clang_major(std::env::consts::OS, std::env::consts::ARCH, is_apple);
     match major {
-        Some(m) if m >= 16 => CheckItem {
+        Some(m) if m >= min_major => CheckItem {
             id: "clang",
             status: CheckStatus::Pass,
-            summary: format!("clang {m} detected"),
+            summary: format!("clang {m} detected (minimum {min_major}+ for host)"),
             fix: None,
         },
         Some(m) => CheckItem {
             id: "clang",
             status: CheckStatus::Warn,
-            summary: format!("clang {m} is older than recommended version 16+"),
-            fix: Some("Upgrade LLVM/Clang to 16+ (19+ for pkg/ui)".into()),
+            summary: format!("clang {m} is older than required version {min_major}+ for this host"),
+            fix: Some(format!(
+                "Upgrade LLVM/Clang to {min_major}+ (19+ for pkg/ui)"
+            )),
         },
         None => CheckItem {
             id: "clang",
@@ -513,6 +517,16 @@ fn check_posix_permissions(paths: &BloodPaths) -> CheckItem {
     }
 }
 
+/// Minimum Clang major version required by Blood v0.0.30+:
+/// non-Windows AArch64 requires upstream Clang 18+ or Apple Clang 17+; other targets use 16+.
+pub fn required_clang_major(os: &str, arch: &str, is_apple_clang: bool) -> u32 {
+    if arch == "aarch64" && os != "windows" {
+        if is_apple_clang { 17 } else { 18 }
+    } else {
+        16
+    }
+}
+
 pub fn parse_clang_major(version_output: &str) -> Option<u32> {
     let first = version_output.lines().next()?;
     let idx = first.find("version ")?;
@@ -561,6 +575,14 @@ mod tests {
             Some(16)
         );
         assert_eq!(parse_clang_major("unknown"), None);
+    }
+
+    #[test]
+    fn enforces_v0_0_30_aarch64_clang_floors() {
+        assert_eq!(required_clang_major("linux", "aarch64", false), 18);
+        assert_eq!(required_clang_major("macos", "aarch64", true), 17);
+        assert_eq!(required_clang_major("linux", "x86_64", false), 16);
+        assert_eq!(required_clang_major("windows", "x86_64", false), 16);
     }
 
     #[test]

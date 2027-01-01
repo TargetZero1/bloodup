@@ -8,7 +8,7 @@ use clap::Subcommand;
 
 #[derive(Debug, Subcommand)]
 pub enum ToolsCmd {
-    /// List thorn and the 11 first-party Blood CLI tools
+    /// List thorn and the 19 first-party Blood CLI tools
     List {
         #[arg(long)]
         json: bool,

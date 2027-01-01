@@ -118,6 +118,70 @@ pub const TOOL_CATALOG: &[ToolSpec] = &[
         checksums_file: "SHA256SUMS.txt",
         has_linux_baseline: true,
     },
+    ToolSpec {
+        name: "bbat",
+        kind: ToolKind::CliTool,
+        github_repo: "anomalyco/blood",
+        summary: "Syntax-highlighting file viewer with git marks and paging, in Blood",
+        checksums_file: "SHA256SUMS.txt",
+        has_linux_baseline: true,
+    },
+    ToolSpec {
+        name: "bbench",
+        kind: ToolKind::CliTool,
+        github_repo: "anomalyco/blood",
+        summary: "CLI and systems benchmarking tool with output parity gates, in Blood",
+        checksums_file: "SHA256SUMS.txt",
+        has_linux_baseline: true,
+    },
+    ToolSpec {
+        name: "bfzf",
+        kind: ToolKind::CliTool,
+        github_repo: "anomalyco/blood",
+        summary: "Non-interactive stdin-to-stdout fuzzy line filter, written in Blood",
+        checksums_file: "SHA256SUMS.txt",
+        has_linux_baseline: true,
+    },
+    ToolSpec {
+        name: "blood-loc",
+        kind: ToolKind::CliTool,
+        github_repo: "anomalyco/blood",
+        summary: "Fast parallel code line counter, written in Blood",
+        checksums_file: "SHA256SUMS.txt",
+        has_linux_baseline: true,
+    },
+    ToolSpec {
+        name: "blood-sd",
+        kind: ToolKind::CliTool,
+        github_repo: "anomalyco/blood",
+        summary: "Find-and-replace CLI with atomic in-place writes, written in Blood",
+        checksums_file: "SHA256SUMS.txt",
+        has_linux_baseline: true,
+    },
+    ToolSpec {
+        name: "bmd",
+        kind: ToolKind::CliTool,
+        github_repo: "anomalyco/blood",
+        summary: "Markdown and GFM renderer for terminals and HTML5, written in Blood",
+        checksums_file: "SHA256SUMS.txt",
+        has_linux_baseline: true,
+    },
+    ToolSpec {
+        name: "bsed",
+        kind: ToolKind::CliTool,
+        github_repo: "anomalyco/blood",
+        summary: "Stream editor for scripted text edits in the C locale, in Blood",
+        checksums_file: "SHA256SUMS.txt",
+        has_linux_baseline: true,
+    },
+    ToolSpec {
+        name: "bwc",
+        kind: ToolKind::CliTool,
+        github_repo: "anomalyco/blood",
+        summary: "Streaming line, word, byte, and character counter, written in Blood",
+        checksums_file: "SHA256SUMS.txt",
+        has_linux_baseline: true,
+    },
 ];
 
 pub fn find_tool(name: &str) -> Option<&'static ToolSpec> {
@@ -130,8 +194,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn catalog_contains_thorn_and_all_eleven_cli_tools() {
-        assert_eq!(TOOL_CATALOG.len(), 12);
+    fn catalog_contains_thorn_and_all_nineteen_cli_tools() {
+        assert_eq!(TOOL_CATALOG.len(), 20);
         let thorn = find_tool("thorn").unwrap();
         assert_eq!(
             thorn.anomaly_manifest_url("https://anoma.ly/"),
@@ -139,6 +203,8 @@ mod tests {
         );
         assert_eq!(thorn.checksums_file, "SHA256SUMS");
         assert!(find_tool("bgrep").unwrap().has_linux_baseline);
+        assert!(find_tool("bbat").unwrap().has_linux_baseline);
+        assert!(find_tool("bwc").unwrap().has_linux_baseline);
         assert!(find_tool("missing").is_none());
     }
 }

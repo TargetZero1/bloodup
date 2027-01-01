@@ -1,6 +1,6 @@
 {
   "name": "bloodup-action",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "GitHub Action for installing Blood, thorn, and Blood CLI tools with v1/pkgs caching and proof mtimes.",
   "license": "MIT",
