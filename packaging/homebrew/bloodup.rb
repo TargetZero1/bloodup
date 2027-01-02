@@ -1,7 +1,7 @@
 class Bloodup < Formula
   desc "Cross-platform toolchain manager, doctor, and CLI suite installer for Blood"
   homepage "https://github.com/TargetZero1/bloodup"
-  version "1.1.0"
+  version "1.1.1"
   license "MIT"
 
   # Source build formula until prebuilt macOS/Linux release tarballs are published.

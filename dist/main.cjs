@@ -75917,7 +75917,7 @@ function parseAnomalyManifest(jsonText, targetKey, baseUrl = DEFAULT_RELEASE_BAS
 async function fetchTextHttps(url, githubToken) {
   if (!url.startsWith("https://"))
     throw new Error(`Refusing non-HTTPS URL: ${url}`);
-  let headers = { "User-Agent": "bloodup-action/1.1.0" };
+  let headers = { "User-Agent": "bloodup-action/1.1.1" };
   githubToken && (url.startsWith("https://api.github.com/") || url.startsWith("https://github.com/")) && (headers.Authorization = `Bearer ${githubToken}`);
   let res = await fetch(url, { headers });
   if (!res.ok)
@@ -75957,6 +75957,29 @@ async function resolveBloodDownload(versionInput, workingDir, target, githubToke
     archiveName,
     sourceRepo: "anomalyco/blood"
   };
+}
+function findExtractedToolBinary(extractedDir, exeName) {
+  let isRegularFile = (p) => {
+    try {
+      return fs3.existsSync(p) && fs3.statSync(p).isFile();
+    } catch {
+      return !1;
+    }
+  };
+  for (let candidate of [
+    path3.join(extractedDir, exeName),
+    path3.join(extractedDir, "bin", exeName)
+  ])
+    if (isRegularFile(candidate)) return candidate;
+  let entries = fs3.readdirSync(extractedDir, { withFileTypes: !0 });
+  if (entries.length === 1 && entries[0].isDirectory()) {
+    let child = path3.join(extractedDir, entries[0].name);
+    for (let candidate of [path3.join(child, exeName), path3.join(child, "bin", exeName)])
+      if (isRegularFile(candidate)) return candidate;
+  }
+  throw new Error(
+    `Expected executable '${exeName}' not found in extracted archive at ${extractedDir}`
+  );
 }
 
 // src/verify.ts
@@ -76048,19 +76071,16 @@ async function installExtraTool(name, target, binDir, token) {
   let base = process.env.BLOOD_RELEASE_URL || DEFAULT_RELEASE_BASE, manifestUrl = `${base.replace(/\/+$/, "")}/release/${name}/cli/stable.json`, json = await fetchTextHttps(manifestUrl, token), resolved = parseAnomalyManifest(json, target.anomalyKey, base), downloaded = await tc.downloadTool(resolved.url), actualSha = computeFileSha256(downloaded);
   if (actualSha !== resolved.sha256)
     throw new Error(`SHA-256 mismatch for ${name}: expected ${resolved.sha256}, got ${actualSha}`);
-  if (fs5.mkdirSync(binDir, { recursive: !0 }), resolved.url.endsWith(".zip")) {
-    let out = await tc.extractZip(downloaded), exeName = target.isWindows ? `${name}.exe` : name, src = path5.join(out, exeName);
-    fs5.existsSync(src) && fs5.copyFileSync(src, path5.join(binDir, exeName));
+  fs5.mkdirSync(binDir, { recursive: !0 });
+  let exeName = target.isWindows ? `${name}.exe` : name, dst = path5.join(binDir, exeName);
+  if (resolved.url.endsWith(".zip")) {
+    let out = await tc.extractZip(downloaded), src = findExtractedToolBinary(out, exeName);
+    fs5.copyFileSync(src, dst), target.isWindows || fs5.chmodSync(dst, 493);
   } else if (resolved.url.endsWith(".tar.gz")) {
-    let out = await tc.extractTar(downloaded), src = path5.join(out, name);
-    if (fs5.existsSync(src)) {
-      let dst = path5.join(binDir, name);
-      fs5.copyFileSync(src, dst), target.isWindows || fs5.chmodSync(dst, 493);
-    }
-  } else {
-    let exeName = target.isWindows ? `${name}.exe` : name, dst = path5.join(binDir, exeName);
+    let out = await tc.extractTar(downloaded), src = findExtractedToolBinary(out, exeName);
+    fs5.copyFileSync(src, dst), target.isWindows || fs5.chmodSync(dst, 493);
+  } else
     fs5.copyFileSync(downloaded, dst), target.isWindows || fs5.chmodSync(dst, 493);
-  }
   core.info(`Installed ${name} ${resolved.version}`);
 }
 async function run() {

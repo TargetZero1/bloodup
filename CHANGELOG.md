@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2027-01-02
+
+### Fixed
+- Exposed archive-based Blood CLI tool binaries (`bgrep` through `bwc` and `blood-tools`) into `<root>/bin/` during `bloodup tools install` and `update`, with Windows tombstone replacement, tombstone reaping, and user PATH verification. Fails loudly if an archive omits the expected executable.
+- Updated GitHub Action `installExtraTool` to resolve flat, `bin/`, and single-wrapper extracted tool binaries and throw if the expected executable is missing.
+- Verified all 20 first-party tool manifests (`thorn` + 19 CLI tools) live against `anoma.ly` and Blood `v0.0.30`.
+
 ## [1.1.0] - 2027-01-01
 
 ### Added

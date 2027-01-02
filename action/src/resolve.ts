@@ -275,7 +275,7 @@ export async function fetchTextHttps(url: string, githubToken?: string): Promise
   if (!url.startsWith("https://")) {
     throw new Error(`Refusing non-HTTPS URL: ${url}`);
   }
-  const headers: Record<string, string> = { "User-Agent": "bloodup-action/1.1.0" };
+  const headers: Record<string, string> = { "User-Agent": "bloodup-action/1.1.1" };
   if (
     githubToken &&
     (url.startsWith("https://api.github.com/") || url.startsWith("https://github.com/"))
@@ -343,4 +343,33 @@ export async function resolveBloodDownload(
     archiveName,
     sourceRepo: "anomalyco/blood",
   };
+}
+
+export function findExtractedToolBinary(extractedDir: string, exeName: string): string {
+  const isRegularFile = (p: string): boolean => {
+    try {
+      return fs.existsSync(p) && fs.statSync(p).isFile();
+    } catch {
+      return false;
+    }
+  };
+
+  for (const candidate of [
+    path.join(extractedDir, exeName),
+    path.join(extractedDir, "bin", exeName),
+  ]) {
+    if (isRegularFile(candidate)) return candidate;
+  }
+
+  const entries = fs.readdirSync(extractedDir, { withFileTypes: true });
+  if (entries.length === 1 && entries[0].isDirectory()) {
+    const child = path.join(extractedDir, entries[0].name);
+    for (const candidate of [path.join(child, exeName), path.join(child, "bin", exeName)]) {
+      if (isRegularFile(candidate)) return candidate;
+    }
+  }
+
+  throw new Error(
+    `Expected executable '${exeName}' not found in extracted archive at ${extractedDir}`
+  );
 }

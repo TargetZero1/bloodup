@@ -1,12 +1,12 @@
 {
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Cross-platform toolchain manager, doctor, and CLI suite installer for the Blood programming language.",
     "homepage": "https://github.com/TargetZero1/bloodup",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/TargetZero1/bloodup/releases/download/v1.1.0/bloodup-v1.1.0-x86_64-pc-windows-msvc.zip",
-            "hash": "aa4b2a0c3140b69540d992dd91c6aa1cbb0874c3510f6c70915e94a75938f5bd"
+            "url": "https://github.com/TargetZero1/bloodup/releases/download/v1.1.1/bloodup-v1.1.1-x86_64-pc-windows-msvc.zip",
+            "hash": "3f0340a9bfc40859d6707d904ef28e8435230b3da93f1736b6b638ffa94ef8a3"
         }
     },
     "bin": [

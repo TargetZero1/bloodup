@@ -12,6 +12,7 @@ import {
   DEFAULT_RELEASE_BASE,
   TOOL_CATALOG,
   detectRunnerTarget,
+  findExtractedToolBinary,
   parseAnomalyManifest,
   resolveBloodDownload,
   fetchTextHttps,
@@ -81,24 +82,19 @@ async function installExtraTool(
   }
 
   fs.mkdirSync(binDir, { recursive: true });
+  const exeName = target.isWindows ? `${name}.exe` : name;
+  const dst = path.join(binDir, exeName);
   if (resolved.url.endsWith(".zip")) {
     const out = await tc.extractZip(downloaded);
-    const exeName = target.isWindows ? `${name}.exe` : name;
-    const src = path.join(out, exeName);
-    if (fs.existsSync(src)) {
-      fs.copyFileSync(src, path.join(binDir, exeName));
-    }
+    const src = findExtractedToolBinary(out, exeName);
+    fs.copyFileSync(src, dst);
+    if (!target.isWindows) fs.chmodSync(dst, 0o755);
   } else if (resolved.url.endsWith(".tar.gz")) {
     const out = await tc.extractTar(downloaded);
-    const src = path.join(out, name);
-    if (fs.existsSync(src)) {
-      const dst = path.join(binDir, name);
-      fs.copyFileSync(src, dst);
-      if (!target.isWindows) fs.chmodSync(dst, 0o755);
-    }
+    const src = findExtractedToolBinary(out, exeName);
+    fs.copyFileSync(src, dst);
+    if (!target.isWindows) fs.chmodSync(dst, 0o755);
   } else {
-    const exeName = target.isWindows ? `${name}.exe` : name;
-    const dst = path.join(binDir, exeName);
     fs.copyFileSync(downloaded, dst);
     if (!target.isWindows) fs.chmodSync(dst, 0o755);
   }

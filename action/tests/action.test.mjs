@@ -124,3 +124,31 @@ test("problem matcher regex matches Blood compiler error lines", () => {
   assert.equal(m[3], "9");
   assert.equal(m[4], "error");
 });
+
+test("findExtractedToolBinary finds flat, bin/, and nested binaries and throws when missing", () => {
+  const flat = fs.mkdtempSync(path.join(os.tmpdir(), "bloodup-act-tool-flat-"));
+  const withBin = fs.mkdtempSync(path.join(os.tmpdir(), "bloodup-act-tool-bin-"));
+  const nested = fs.mkdtempSync(path.join(os.tmpdir(), "bloodup-act-tool-nested-"));
+  const missing = fs.mkdtempSync(path.join(os.tmpdir(), "bloodup-act-tool-miss-"));
+  try {
+    const flatBin = path.join(flat, "bwc.exe");
+    fs.writeFileSync(flatBin, "flat");
+    assert.equal(lib.findExtractedToolBinary(flat, "bwc.exe"), flatBin);
+
+    const binSub = path.join(withBin, "bin", "bwc");
+    fs.mkdirSync(path.dirname(binSub), { recursive: true });
+    fs.writeFileSync(binSub, "bin");
+    assert.equal(lib.findExtractedToolBinary(withBin, "bwc"), binSub);
+
+    const wrapped = path.join(nested, "bwc-0.1.0-linux-x64", "bin", "bwc");
+    fs.mkdirSync(path.dirname(wrapped), { recursive: true });
+    fs.writeFileSync(wrapped, "wrapped");
+    assert.equal(lib.findExtractedToolBinary(nested, "bwc"), wrapped);
+
+    assert.throws(() => lib.findExtractedToolBinary(missing, "bwc.exe"));
+  } finally {
+    for (const dir of [flat, withBin, nested, missing]) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});

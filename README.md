@@ -147,14 +147,14 @@ cargo binstall bloodup
 
 Winget manifests (`packaging/winget/TargetZero1.BloodUp/`) and Homebrew formula (`packaging/homebrew/bloodup.rb`) are included for submission and local taps.
 
-### Direct downloads (`v1.1.0`)
+### Direct downloads (`v1.1.1`)
 
 Grab the latest binary from [GitHub Releases](https://github.com/TargetZero1/bloodup/releases/latest). Every release includes `SHA256SUMS.txt` so you can verify your download.
 
 | Platform | File | Size |
 | :--- | :--- | :---: |
-| Windows x64 binary | `bloodup.exe` | 2.19 MB |
-| Windows x64 archive | `bloodup-v1.1.0-x86_64-pc-windows-msvc.zip` | 1.08 MB |
+| Windows x64 binary | `bloodup.exe` | 2.20 MB |
+| Windows x64 archive | `bloodup-v1.1.1-x86_64-pc-windows-msvc.zip` | 1.09 MB |
 
 Verify integrity after downloading:
 
